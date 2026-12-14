@@ -40,7 +40,7 @@
   "main": "./dist/cli/analyzer.js",
   "types": "./dist/cli/analyzer.d.ts",
   "files": [
-    "dist/cli/",
+    "dist/",
     "bin/"
   ],
   "scripts": {

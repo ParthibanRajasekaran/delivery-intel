@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
+import { tmpdir } from "node:os";
 import * as path from "node:path";
+import packageJson from "../../package.json";
+import cliConfig from "../../tsconfig.cli.json";
 
 // ---------------------------------------------------------------------------
 // CLI smoke tests — verifies: help output, version flag, missing-repo error
@@ -38,6 +41,47 @@ function run(args: string[]): { stdout: string; code: number } {
     return { stdout: (e.stdout ?? "") + (e.stderr ?? ""), code: e.status ?? 1 };
   }
 }
+
+const npmCli = process.env.npm_execpath ?? "";
+const isNpm = npmCli !== "" && process.env.npm_config_user_agent?.startsWith("npm/");
+
+it.skipIf(!isNpm)("includes the CLI and its sibling modules in the npm package", () => {
+  const directory = fs.mkdtempSync(path.join(tmpdir(), "delivery-intel-pack-"));
+  try {
+    const outDir = cliConfig.compilerOptions.outDir;
+    const artifacts = [
+      path.posix.normalize(packageJson.bin["delivery-intel"]),
+      path.posix.join(outDir, "cli/index.js"),
+      path.posix.join(outDir, "shared/parsers.js"),
+    ];
+    fs.writeFileSync(path.join(directory, "package.json"), JSON.stringify(packageJson));
+    for (const artifact of artifacts) {
+      const file = path.join(directory, artifact);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, "");
+    }
+
+    const output = execFileSync(
+      NODE,
+      [npmCli, "pack", "--dry-run", "--json", "--ignore-scripts", "--offline"],
+      {
+        cwd: directory,
+        encoding: "utf-8",
+        timeout: 15_000,
+        env: {
+          NODE_ENV: "test",
+          HOME: directory,
+          PATH: "",
+          npm_config_cache: path.join(directory, ".npm"),
+        },
+      },
+    );
+    const [pack] = JSON.parse(output) as { files: { path: string }[] }[];
+    expect(pack.files.map((file) => file.path)).toEqual(expect.arrayContaining(artifacts));
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 describe.skipIf(!CLI_BUILT)("CLI smoke tests", () => {
   it("prints help text when invoked with --help", () => {
