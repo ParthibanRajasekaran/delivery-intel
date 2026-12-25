@@ -1,6 +1,6 @@
 {
   "name": "delivery-intel",
-  "version": "1.8.0",
+  "version": "1.8.5",
   "type": "module",
   "engines": {
     "node": ">=18.0.0"
@@ -40,14 +40,13 @@
   "main": "./dist/cli/analyzer.js",
   "types": "./dist/cli/analyzer.d.ts",
   "files": [
-    "dist/cli/",
+    "dist/",
     "bin/"
   ],
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
-    "build:cli": "tsc -p tsconfig.cli.json",
-    "prepublishOnly": "npm run build:cli",
+    "build:cli": "node tools/build-cli.mjs",
     "start": "next start",
     "lint": "eslint . --max-warnings 15",
     "lint:fix": "eslint . --fix",
@@ -61,7 +60,9 @@
     "jittest": "tsx src/jittest/cli.ts",
     "jittest:ci": "tsx src/jittest/cli.ts",
     "validate": "npm run lint && npm run typecheck && npm run test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "prepack": "npm run build:cli",
+    "test:package": "node tools/package-smoke.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

@@ -97,7 +97,9 @@ const bold = chalk.bold.white;
 // Help & Version
 // ---------------------------------------------------------------------------
 
-const VERSION = "1.8.0";
+const VERSION: string = JSON.parse(
+  fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+).version;
 
 function printHelp(): void {
   console.log(`

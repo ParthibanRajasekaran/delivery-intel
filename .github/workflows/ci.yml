@@ -99,6 +99,20 @@ jobs:
       - name: Build CLI
         run: npm run build:cli
 
+  package:
+    name: Package clean install
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --legacy-peer-deps --ignore-scripts
+      - run: npm run test:package
+
   # ── Security Audit ────────────────────────────────────────────────────────
   audit:
     name: Security Audit
