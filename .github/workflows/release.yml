@@ -36,10 +36,10 @@ jobs:
       - name: Test
         run: npm run test
 
-      - name: Build CLI
-        run: npm run build:cli
+      - name: Pack and verify clean installation
+        run: npm run test:package -- "$RUNNER_TEMP/package"
 
       - name: Publish
-        run: npm publish --access public
+        run: npm publish "$RUNNER_TEMP/package/"*.tgz --access public --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
