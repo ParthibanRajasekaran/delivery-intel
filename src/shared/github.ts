@@ -64,7 +64,7 @@ export async function fetchMergedPRs(octokit: Octokit, id: RepoIdentifier, count
     direction: "desc",
     per_page: count,
   });
-  return data.filter((pr) => pr.merged_at !== null);
+  return data.filter((pr): pr is typeof pr & { merged_at: string } => pr.merged_at !== null);
 }
 
 export async function fetchWorkflowRuns(octokit: Octokit, id: RepoIdentifier, count = 50) {
