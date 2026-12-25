@@ -23,7 +23,7 @@ try {
   const files = new Set(packed.files.map((file) => file.path));
   for (const file of readdirSync(join(root, "dist"), { recursive: true })) {
     if (file.endsWith(".js") || file.endsWith(".d.ts")) {
-      assert(files.has(`dist/${file.split("\\").join("/")}`), `Package omits dist/${file}`);
+      assert(files.has(`dist/${file.replaceAll("\\", "/")}`), `Package omits dist/${file}`);
     }
   }
 

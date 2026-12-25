@@ -110,7 +110,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       - run: npm run test:package
 
   # ── Security Audit ────────────────────────────────────────────────────────
