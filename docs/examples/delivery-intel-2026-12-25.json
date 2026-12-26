@@ -1,0 +1,803 @@
+{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "ParthibanRajasekaran",
+    "repo": "delivery-intel"
+  },
+  "fetchedAt": "2026-12-25T21:13:16.654Z",
+  "repoProfile": {
+    "hasDeploymentsApiData": false,
+    "hasDeploymentStatuses": false,
+    "hasProductionDeployments": false,
+    "hasActionsRuns": true,
+    "hasMergedPrHistory": true,
+    "hasCommitHistory": true,
+    "hasDependencyManifest": true,
+    "hasSufficientHistory": true,
+    "productionSignalStrength": "low"
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 0.59,
+        "signalType": "merged_prs"
+      },
+      "tier": "Medium",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (merged, used as deployment proxy)"],
+      "caveats": [
+        "No GitHub Deployment data found. Using merged PRs as a proxy for deployment frequency. This may overstate actual production deployments if not all merges trigger a deploy."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 308
+      },
+      "assumptions": [
+        "Every merged PR is assumed to trigger a production deployment.",
+        "Repos that batch releases or require manual gates will show inflated frequency."
+      ],
+      "howToImproveAccuracy": [
+        "Add a deploy workflow that emits GitHub deployment events (see Fix Pack: missing-deployment-tracking)."
+      ]
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": 6.9,
+        "primarySignal": "pr_flow"
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (open→merge time)"],
+      "caveats": [
+        "No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.",
+        "DORA defines lead time as commit→production deploy, which may differ from PR flow time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PR open→merge duration is used as a proxy for commit-to-production lead time.",
+        "Teams that batch releases will show lower than actual lead time here."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with the deployed commit SHA to enable commit-to-deploy measurement."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": {
+        "medianHours": 2119,
+        "p75Hours": 2455.3,
+        "sampleSize": 19
+      },
+      "tier": "Low",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Actions Workflow Runs (failure→success on same workflow)"],
+      "caveats": [
+        "No production deployment status data found. Using workflow run failure→success recovery as a proxy. DORA defines this metric in terms of production deployment recovery, not CI pipeline recovery."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 19,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "CI pipeline recovery (failure→success on the same workflow) is used as a proxy for production deployment recovery.",
+        "DORA MTTR is measured from production incident to recovery — this approximation may differ significantly."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with failure/success status to measure actual production recovery time."
+      ]
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 26
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (rollback/hotfix title/label heuristic)"],
+      "caveats": [
+        "No production deployment status data available.",
+        "Change Fail Rate estimated from PR titles/labels matching rollback, hotfix, revert, or incident patterns.",
+        "This is an approximation — actual DORA CFR requires production deployment failure data."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PRs with titles/labels containing 'revert', 'rollback', 'hotfix', or 'incident' are counted as failures.",
+        "Teams that don't label hotfixes will appear to have a lower than actual CFR."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with explicit success/failure status updates.",
+        "Label hotfix and rollback PRs consistently so heuristic detection is more reliable."
+      ]
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": {
+        "percentage": 19,
+        "failedRuns": 19,
+        "totalRuns": 100
+      },
+      "tier": "Medium",
+      "confidence": "high",
+      "evidenceSources": ["GitHub Actions Workflow Runs"],
+      "caveats": [
+        "Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.",
+        "DORA's Change Fail Rate requires production deployment data and is computed separately."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 100,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Workflow runs with conclusion='failure' are counted as failures. Cancelled and skipped runs are excluded."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 26
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (rollback/hotfix title/label heuristic)"],
+      "caveats": [
+        "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking.",
+        "No production deployment data found. Using merged PRs as deployment proxy."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Merged PRs with rollback/hotfix/revert in title or labels are treated as rework deployments.",
+        "Teams that don't label rework PRs will appear to have a lower than actual rework rate."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events to measure actual production deployment rework rate.",
+        "Label all rollback, hotfix, and revert PRs consistently."
+      ]
+    }
+  },
+  "vulnerabilities": [
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-2464-fhr4-w9xw",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-267c-6grr-h53f",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-26hh-7cqf-hhc6",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-2xp9-vwfh-vxw4",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-36qx-fr4f-26g5",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-39w2-rjm5-chcv",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-3g8h-86w9-wvmq",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-3x4c-7xq6-9pq8",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-4633-3j49-mh5q",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-492v-c6pp-mqqv",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-4c39-4ccg-62r3",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-4jqv-mc3x-m676",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-673q-mjm6-r5xr",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-68g3-v927-f742",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-6gpp-xcg3-4w24",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-7qx7-33qx-rqx2",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-89xv-2m56-2m9x",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-8h8q-6873-q5fj",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-955p-x3mx-jcvp",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-c4j6-fc7j-m34r",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-cjq9-62q9-8jv4",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-f3mh-rxg3-f5g2",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-f87g-xv8r-7p7x",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-ffhc-5mcf-pf4q",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-ggv3-7p47-pfv8",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-gx5p-jg67-6x7h",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-h27x-g6w4-24gq",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-h64f-5h5j-jqjh",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-jcc7-9wpm-mj36",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-m99w-x7hq-7vfj",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-mcj8-r9mp-w47p",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-mg66-mrh9-m8jx",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-mq59-m269-xvcx",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-p293-qw3h-jr36",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-p3m5-59mp-jv5r",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-p9j2-gv94-2wf4",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-pc58-hwjq-p385",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-q4gf-8mx6-v5v3",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-q8wf-6r8g-63ch",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-rhh4-g77r-r9qj",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-vfv6-92ff-j949",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "next",
+      "currentVersion": "16.1.6",
+      "vulnId": "GHSA-wfc6-r584-vfw7",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "postcss",
+      "currentVersion": "8.5.6",
+      "vulnId": "GHSA-6g55-p6wh-862q",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "postcss",
+      "currentVersion": "8.5.6",
+      "vulnId": "GHSA-fxqj-rqcc-2cmp",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "postcss",
+      "currentVersion": "8.5.6",
+      "vulnId": "GHSA-qx2v-qp2m-jg93",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "postcss",
+      "currentVersion": "8.5.6",
+      "vulnId": "GHSA-r28c-9q8g-f849",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "vitest",
+      "currentVersion": "4.0.18",
+      "vulnId": "GHSA-5xrq-8626-4rwp",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    },
+    {
+      "packageName": "vitest",
+      "currentVersion": "4.0.18",
+      "vulnId": "GHSA-82fw-gwwq-j7x9",
+      "summary": "No description available.",
+      "severity": "unknown",
+      "aliases": [],
+      "fixedVersion": null
+    }
+  ],
+  "scannedManifests": ["npm (package.json)"],
+  "scores": {
+    "delivery": {
+      "score": 63,
+      "confidence": "low",
+      "components": [
+        {
+          "name": "Deployment Frequency",
+          "rawScore": 50,
+          "weight": 0.25,
+          "effectiveWeight": 0.125,
+          "explanation": "0.59 deploys/week — Medium tier"
+        },
+        {
+          "name": "Change Lead Time",
+          "rawScore": 100,
+          "weight": 0.25,
+          "effectiveWeight": 0.125,
+          "explanation": "6.9h median — Elite tier"
+        },
+        {
+          "name": "Failed Deployment Recovery Time",
+          "rawScore": 25,
+          "weight": 0.2,
+          "effectiveWeight": 0.1,
+          "explanation": "2119h median recovery"
+        },
+        {
+          "name": "Change Fail Rate",
+          "rawScore": 100,
+          "weight": 0.15,
+          "effectiveWeight": 0.075,
+          "explanation": "0% of deployments failed"
+        },
+        {
+          "name": "Pipeline Failure Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.15,
+          "explanation": "19% pipeline failure rate"
+        }
+      ],
+      "caveats": []
+    }
+  },
+  "recommendations": [
+    {
+      "category": "reliability",
+      "severity": "high",
+      "title": "Slow Failed Deployment Recovery",
+      "description": "Median 2119h to recover from a failed deployment. DORA Elite is < 1h.",
+      "actionItems": [
+        "Implement one-click rollback to the previous successful deployment.",
+        "Add automated rollback triggers on key health-check failures.",
+        "Practice recovery drills to build muscle memory."
+      ]
+    },
+    {
+      "category": "reliability",
+      "severity": "medium",
+      "title": "Moderate Pipeline Failure Rate",
+      "description": "19% pipeline failure rate. Review for flaky tests or environment issues.",
+      "actionItems": [
+        "Add retry logic for network-dependent test steps.",
+        "Isolate and quarantine flaky tests."
+      ]
+    }
+  ],
+  "dailyDeployments": [0, 0, 0, 0, 0, 0, 0],
+  "scorecard": {
+    "grade": "D",
+    "deliveryScore": 63,
+    "deliveryConfidence": "low",
+    "evidenceQuality": "D",
+    "securityHygiene": "pass",
+    "flowHealth": "warn",
+    "stabilityHealth": "fail",
+    "operationalMaturity": "fail",
+    "inferredMetricCount": 4,
+    "totalMetricCount": 5
+  },
+  "fixPacks": [
+    {
+      "id": "missing-deployment-tracking",
+      "finding": "Deployment frequency is approximated from merged PRs — no GitHub deployment events found.",
+      "whyItMatters": "Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements. This inflates confidence in the output and makes trend detection unreliable. Deployment events cost minutes to add.",
+      "confidence": "high",
+      "impactArea": "trustworthiness",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/deploy-with-tracking.yml",
+          "description": "Add to your deploy workflow to emit GitHub deployment events. Enables direct measurement of frequency, lead time, CFR, and recovery time.",
+          "content": "# Add to your existing deploy workflow to emit GitHub deployment events.\n# This enables delivery-intel to measure deployment frequency and recovery\n# time directly from the GitHub Deployments API instead of approximating\n# from merged PRs.\n#\n# See: https://docs.github.com/en/rest/deployments/deployments\n\nname: Deploy with tracking\n\non:\n  push:\n    branches: [main]\n\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      # 1. Create a deployment record\n      - name: Create GitHub Deployment\n        id: deployment\n        uses: actions/github-script@v7\n        with:\n          script: |\n            const d = await github.rest.repos.createDeployment({\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              ref: context.sha,\n              environment: 'production',\n              auto_merge: false,\n              required_contexts: [],\n              description: 'Triggered by push to main',\n            });\n            return d.data.id;\n          result-encoding: string\n\n      # 2. Your actual deploy step goes here\n      - name: Deploy\n        run: echo \"Run your deploy command here\"\n\n      # 3. Mark deployment as successful\n      - name: Mark Deployment Success\n        if: success()\n        uses: actions/github-script@v7\n        with:\n          script: |\n            await github.rest.repos.createDeploymentStatus({\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              deployment_id: ${{ steps.deployment.outputs.result }},\n              state: 'success',\n              environment: 'production',\n              description: 'Deploy succeeded',\n            });\n\n      # 4. Mark deployment as failed on error\n      - name: Mark Deployment Failure\n        if: failure()\n        uses: actions/github-script@v7\n        with:\n          script: |\n            await github.rest.repos.createDeploymentStatus({\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              deployment_id: ${{ steps.deployment.outputs.result }},\n              state: 'failure',\n              environment: 'production',\n              description: 'Deploy failed',\n            });\n"
+        }
+      ],
+      "trustGain": 12,
+      "rationale": "Moves all DORA metrics from inferred to measured, raising confidence across every trust dimension"
+    },
+    {
+      "id": "slow-recovery-time",
+      "finding": "Median failed deployment recovery time is 2119h. DORA Elite: < 1h.",
+      "whyItMatters": "Long recovery time means production incidents have extended blast radius. The primary lever is a tested, one-click rollback path — not faster debugging.",
+      "confidence": "medium",
+      "impactArea": "recovery",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/rollback.yml",
+          "description": "One-click rollback workflow. Manually dispatchable from the Actions tab or gh CLI.",
+          "content": "# .github/workflows/rollback.yml\n# One-click rollback workflow. Trigger manually with a target deployment ID\n# or SHA to restore a previous production state.\n\nname: Rollback Production\n\non:\n  workflow_dispatch:\n    inputs:\n      target_sha:\n        description: 'Git SHA to roll back to (leave blank to use previous successful deployment)'\n        required: false\n      reason:\n        description: 'Reason for rollback (for audit log)'\n        required: true\n\njobs:\n  rollback:\n    runs-on: ubuntu-latest\n    environment: production\n    steps:\n      - name: Checkout target SHA\n        uses: actions/checkout@v4\n        with:\n          ref: ${{ inputs.target_sha || github.event.repository.default_branch }}\n\n      # Replace with your actual deploy command\n      - name: Deploy rollback build\n        run: |\n          echo \"Deploying rollback to production...\"\n          echo \"Reason: ${{ inputs.reason }}\"\n          # Your deploy command here\n\n      - name: Create GitHub Deployment for rollback\n        uses: actions/github-script@v7\n        with:\n          script: |\n            const d = await github.rest.repos.createDeployment({\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              ref: '${{ inputs.target_sha }}' || context.sha,\n              environment: 'production',\n              auto_merge: false,\n              required_contexts: [],\n              description: 'ROLLBACK: ${{ inputs.reason }}',\n            });\n            await github.rest.repos.createDeploymentStatus({\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              deployment_id: d.data.id,\n              state: 'success',\n              description: 'Rollback deployed',\n            });\n"
+        }
+      ],
+      "trustGain": 7,
+      "rationale": "Cutting recovery from 2119h to <1h improves change safety and CI reliability dimensions"
+    }
+  ],
+  "forensics": [
+    {
+      "id": "recovery-asymmetry",
+      "title": "Recovery is much slower than shipping",
+      "severity": "critical",
+      "evidence": "Recovery takes 2119.0h vs 6.9h lead time (307.1× slower)",
+      "metric": 307.1,
+      "threshold": 3,
+      "recommendation": "Strengthen incident response: pre-built rollback workflows, deployment health checks, and automated canary releases"
+    },
+    {
+      "id": "failed-run-clustering",
+      "title": "Pipeline failures cluster on specific days",
+      "severity": "warning",
+      "evidence": "58% of pipeline failures (11/19) occur on Monday",
+      "metric": 58,
+      "threshold": 50,
+      "recommendation": "Investigate environment-specific issues on peak failure days — may indicate scheduled jobs, resource contention, or deploy timing"
+    },
+    {
+      "id": "ci-flakiness",
+      "title": "CI reliability concerns",
+      "severity": "warning",
+      "evidence": "24% overall CI failure rate (18/75 runs). Worst: \"Engineering Hygiene\" at 70%",
+      "metric": 24,
+      "threshold": 15,
+      "recommendation": "Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric"
+    },
+    {
+      "id": "maintainer-concentration",
+      "title": "High maintainer concentration",
+      "severity": "warning",
+      "evidence": "Top contributor (ParthibanRajasekaran) owns 84% of 115 commits. 2 total contributors",
+      "metric": 84,
+      "threshold": 70,
+      "recommendation": "Distribute ownership through CODEOWNERS, pair programming, and documented contribution guides"
+    }
+  ],
+  "verdict": {
+    "category": "improving",
+    "headline": "Improving — delivery health is trending up",
+    "narrative": "Overall delivery health is moderate, but patterns suggest the team is actively improving. 3 forensic warnings remain — address these to sustain momentum.",
+    "strengths": [
+      "Fast change lead time — code moves from commit to production quickly",
+      "Low change failure rate (0%) — changes are well-tested before production"
+    ],
+    "risks": [
+      "Recovery is much slower than shipping: Recovery takes 2119.0h vs 6.9h lead time (307.1× slower)",
+      "Pipeline failures cluster on specific days: 58% of pipeline failures (11/19) occur on Monday",
+      "CI reliability concerns: 24% overall CI failure rate (18/75 runs). Worst: \"Engineering Hygiene\" at 70%"
+    ],
+    "firstFix": "Strengthen incident response: pre-built rollback workflows, deployment health checks, and automated canary releases"
+  },
+  "policy": {
+    "violations": [
+      {
+        "ruleId": "recovery-time",
+        "ruleName": "Failed Deployment Recovery Time",
+        "severity": "warning",
+        "message": "Median recovery time is 2119h (threshold: 24h).",
+        "actualValue": "2119h median",
+        "threshold": "< 24h",
+        "evidence": "Based on GitHub Actions Workflow Runs (failure→success on same workflow)",
+        "fix": "Implement one-click rollback and automated health-check-triggered rollback triggers."
+      }
+    ],
+    "shouldBlock": false,
+    "hasWarnings": true
+  }
+}
