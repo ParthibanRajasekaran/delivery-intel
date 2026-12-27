@@ -14,9 +14,7 @@
       },
       "tier": "Medium",
       "confidence": "low",
-      "evidenceSources": [
-        "GitHub Pull Requests (merged, used as deployment proxy)"
-      ],
+      "evidenceSources": ["GitHub Pull Requests (merged, used as deployment proxy)"],
       "caveats": [
         "No GitHub Deployment data found. Using merged PRs as a proxy for deployment frequency. This may overstate actual production deployments if not all merges trigger a deploy."
       ],
