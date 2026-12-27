@@ -22,7 +22,10 @@ import { withScanSequence } from "./scanSequence.js";
 import { writeStepSummary } from "./stepSummary.js";
 import { computeRiskScore, type RiskBreakdown } from "./riskEngine.js";
 import { generateNarrativeSummary, generateFallbackNarrative } from "./narrativeSummary.js";
-import { evaluatePolicies, DEFAULT_THRESHOLDS } from "../domain/policy.js";
+import { evaluatePolicies } from "../domain/policy.js";
+import { loadPolicyConfig, resolvePolicyThresholds } from "./policyConfig.js";
+import { createReportProvenance } from "./reportProvenance.js";
+import { executeReportCommand } from "./reportCommand.js";
 import type { AnalysisMode } from "../domain/forensics.js";
 import { ANALYSIS_MODES } from "../domain/forensics.js";
 import { runAidt } from "../aidt/index.js";
@@ -121,7 +124,8 @@ ${bold("EXAMPLES")}
 ${bold("OPTIONS")}
   ${chalk.hex("#ffbe0b")("--v2")}              ${bold("← New")} Use the evidence-driven v2 engine (grade, confidence, policy)
   ${chalk.hex("#ffbe0b")("--mode <mode>")}     Analysis mode: oss, adopt, pr, exec, platform (implies --v2)
-  ${chalk.hex("#ffbe0b")("--pr-comment")}      Post a guardrail comment (use with --v2 in GitHub Actions)
+  ${chalk.hex("#ffbe0b")("--config <file>")}   Explicit versioned JSON policy (implies --v2)
+  ${chalk.hex("#ffbe0b")("--pr-comment")}      Write a guardrail comment file (use with --v2)
   ${chalk.hex("#ffbe0b")("--fail-below N")}    Exit code 2 if delivery score is below N (default: none)
   ${chalk.hex("#ffbe0b")("--block")}           Enable blocking violations (use with --v2 --fail-below)
   ${chalk.hex("#ffbe0b")("--json")}            Output raw JSON instead of formatted report
@@ -138,6 +142,8 @@ ${bold("OPTIONS")}
   ${chalk.hex("#ffbe0b")("--version")}         Show version number
 
 ${bold("AUTHENTICATION")} ${dim("(token is resolved in this order)")}
+  Offline: delivery-intel report current.json --baseline previous.json --json
+  Add --fail-on-regression to gate new high/critical findings; report --help for details.
   ${green("1. gh auth login")}   ${bold("← Recommended")} (token stays in OS keychain, never exposed)
                       Install: https://cli.github.com
   ${chalk.hex("#ffbe0b")("2. GITHUB_TOKEN")}    Environment variable (OK for CI — use secrets)
@@ -182,6 +188,7 @@ interface CliArgs {
   failBelow: number | null;
   prNumber: number | null;
   outputFile: string | null;
+  configFile: string | null;
   token: string | null;
   repo: string | null;
   compareRepoB: string | null;
@@ -200,49 +207,96 @@ function parseCliArgs(argv: string[]): CliArgs {
   const compareMode = argv.includes("--compare");
   const aidtMode = argv.includes("--aidt");
   let outputFile: string | null = null;
+  let configFile: string | null = null;
   let token: string | null = null;
   let repo: string | null = null;
   let compareRepoB: string | null = null;
   let failBelow: number | null = null;
   let prNumber: number | null = null;
   let mode: AnalysisMode | null = null;
+  const valuedOptions = new Set<string>();
 
   if (compareMode) {
     v2Mode = true;
   }
 
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--output" && argv[i + 1]) {
-      i++;
-      outputFile = argv[i];
-    } else if (argv[i] === "--token" && i + 1 < argv.length) {
-      i++;
-      token = argv[i] ?? null;
-    } else if (argv[i] === "--fail-below" && argv[i + 1]) {
-      i++;
-      const n = Number.parseInt(argv[i], 10);
-      if (!Number.isNaN(n)) {
-        failBelow = n;
+    if (argv[i] === "--config") {
+      if (configFile !== null) {
+        throw new Error("--config may only be supplied once.");
       }
-    } else if (argv[i] === "--pr" && argv[i + 1]) {
-      i++;
-      const n = Number.parseInt(argv[i], 10);
-      if (!Number.isNaN(n)) {
+      const value = argv[++i];
+      if (!value || value.startsWith("-")) {
+        throw new Error("--config requires a local JSON file path.");
+      }
+      configFile = value;
+      v2Mode = true;
+    } else if (
+      argv[i] === "--baseline" ||
+      argv[i] === "--current" ||
+      argv[i] === "--fail-on-regression"
+    ) {
+      throw new Error(
+        "Saved-report options require: delivery-intel report current.json --baseline previous.json",
+      );
+    } else if (["--output", "--token", "--pr", "--mode"].includes(argv[i])) {
+      const option = argv[i];
+      if (valuedOptions.has(option)) {
+        throw new Error(`${option} may only be supplied once.`);
+      }
+      valuedOptions.add(option);
+      const value = argv[++i];
+      if (!value || value.startsWith("--")) {
+        throw new Error(`${option} requires a value.`);
+      }
+      if (option === "--output") {
+        outputFile = value;
+      } else if (option === "--token") {
+        token = value;
+      } else if (option === "--pr") {
+        const n = Number(value);
+        if (!Number.isSafeInteger(n) || n < 1) {
+          throw new Error("--pr must be a positive integer.");
+        }
         prNumber = n;
+      } else {
+        if (!Object.hasOwn(ANALYSIS_MODES, value)) {
+          throw new Error("--mode must be one of: oss, adopt, pr, exec, platform.");
+        }
+        mode = value as AnalysisMode;
+        v2Mode = true;
       }
-    } else if (argv[i] === "--mode" && argv[i + 1]) {
-      i++;
-      const candidate = argv[i] as string;
-      if (candidate in ANALYSIS_MODES) {
-        mode = candidate as AnalysisMode;
-        v2Mode = true; // --mode implies --v2
+    } else if (argv[i] === "--fail-below") {
+      const value = argv[++i];
+      const n = value === undefined || value.trim() === "" ? Number.NaN : Number(value);
+      if (!Number.isFinite(n) || n < 0 || n > 100) {
+        throw new Error("--fail-below must be a number between 0 and 100.");
       }
+      if (failBelow !== null) {
+        throw new Error("--fail-below may only be supplied once.");
+      }
+      failBelow = n;
     } else if (!argv[i].startsWith("--")) {
       if (compareMode && repo) {
         compareRepoB = argv[i];
       } else {
         repo = argv[i];
       }
+    } else if (
+      ![
+        "--json",
+        "--no-spinner",
+        "--risk",
+        "--narrative",
+        "--trend",
+        "--v2",
+        "--pr-comment",
+        "--block",
+        "--compare",
+        "--aidt",
+      ].includes(argv[i])
+    ) {
+      throw new Error("Unknown option.");
     }
   }
 
@@ -260,11 +314,26 @@ function parseCliArgs(argv: string[]): CliArgs {
     failBelow,
     prNumber,
     outputFile,
+    configFile,
     token,
     repo,
     compareRepoB,
     mode,
   };
+}
+
+function protectConfigOutput(configPath: string | null, outputPath: string | null): void {
+  if (!configPath || !outputPath || !fs.existsSync(outputPath)) {
+    return;
+  }
+  const configStats = fs.statSync(configPath);
+  const outputStats = fs.statSync(outputPath);
+  if (
+    fs.realpathSync(configPath) === fs.realpathSync(outputPath) ||
+    (configStats.dev === outputStats.dev && configStats.ino === outputStats.ino)
+  ) {
+    throw new Error("Report output must not overwrite the policy configuration file.");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -388,6 +457,13 @@ function handleOutput(
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
 
+  if (args[0] === "report") {
+    const report = executeReportCommand(args.slice(1));
+    console.log(report.output);
+    process.exitCode = report.exitCode;
+    return;
+  }
+
   if (args.includes("--help") || args.includes("-h") || args.length === 0) {
     printHelp();
     process.exit(0);
@@ -399,6 +475,14 @@ async function main(): Promise<void> {
   }
 
   const cli = parseCliArgs(args);
+  const config = cli.configFile ? loadPolicyConfig(cli.configFile) : undefined;
+  const thresholds = resolvePolicyThresholds(config, cli.failBelow);
+  if (cli.configFile && (cli.compareMode || (cli.aidtMode && cli.prNumber === null))) {
+    throw new Error(
+      "--config applies to one-repository v2 analysis or the offline report command, not --compare or incomplete --aidt requests.",
+    );
+  }
+  protectConfigOutput(cli.configFile, cli.outputFile);
   const resolved = resolveToken(cli.token);
   const token = resolved?.token ?? null;
 
@@ -514,10 +598,12 @@ async function main(): Promise<void> {
         !cli.jsonMode && !cli.noSpinner ? await withScanSequence(v2Task) : await v2Task;
 
       // Apply policy thresholds — blockBelowScore if --fail-below is set
-      const thresholds = {
-        ...DEFAULT_THRESHOLDS,
-        ...(cli.failBelow !== null ? { blockBelowScore: cli.failBelow } : {}),
-      };
+      result.provenance = createReportProvenance(
+        VERSION,
+        cli.mode ?? "oss",
+        thresholds,
+        cli.blockingEnabled,
+      );
       const policy = evaluatePolicies(
         result.metrics,
         result.vulnerabilities,
@@ -616,4 +702,9 @@ async function main(): Promise<void> {
   }
 }
 
-await main();
+await main().catch((err: unknown) => {
+  console.error(
+    red.bold("Error:") + " " + (err instanceof Error ? err.message : "Invalid command."),
+  );
+  process.exitCode = 1;
+});

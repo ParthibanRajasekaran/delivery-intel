@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "example",
+    "repo": "delivery-demo"
+  },
+  "fetchedAt": "2026-12-26T10:00:00.000Z",
+  "scores": {
+    "delivery": {
+      "score": 80,
+      "confidence": "low"
+    }
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 0.59,
+        "signalType": "merged_prs"
+      },
+      "tier": "Medium",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (merged, used as deployment proxy)"],
+      "caveats": [
+        "No GitHub Deployment data found. Using merged PRs as a proxy for deployment frequency. This may overstate actual production deployments if not all merges trigger a deploy."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 308
+      },
+      "assumptions": [
+        "Every merged PR is assumed to trigger a production deployment.",
+        "Repos that batch releases or require manual gates will show inflated frequency."
+      ],
+      "howToImproveAccuracy": [
+        "Add a deploy workflow that emits GitHub deployment events (see Fix Pack: missing-deployment-tracking)."
+      ]
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": 6.9,
+        "primarySignal": "pr_flow"
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (open→merge time)"],
+      "caveats": [
+        "No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.",
+        "DORA defines lead time as commit→production deploy, which may differ from PR flow time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PR open→merge duration is used as a proxy for commit-to-production lead time.",
+        "Teams that batch releases will show lower than actual lead time here."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with the deployed commit SHA to enable commit-to-deploy measurement."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": {
+        "medianHours": 2119,
+        "p75Hours": 2455.3,
+        "sampleSize": 19
+      },
+      "tier": "Low",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Actions Workflow Runs (failure→success on same workflow)"],
+      "caveats": [
+        "No production deployment status data found. Using workflow run failure→success recovery as a proxy. DORA defines this metric in terms of production deployment recovery, not CI pipeline recovery."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 19,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "CI pipeline recovery (failure→success on the same workflow) is used as a proxy for production deployment recovery.",
+        "DORA MTTR is measured from production incident to recovery — this approximation may differ significantly."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with failure/success status to measure actual production recovery time."
+      ]
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 26
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (rollback/hotfix title/label heuristic)"],
+      "caveats": [
+        "No production deployment status data available.",
+        "Change Fail Rate estimated from PR titles/labels matching rollback, hotfix, revert, or incident patterns.",
+        "This is an approximation — actual DORA CFR requires production deployment failure data."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PRs with titles/labels containing 'revert', 'rollback', 'hotfix', or 'incident' are counted as failures.",
+        "Teams that don't label hotfixes will appear to have a lower than actual CFR."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with explicit success/failure status updates.",
+        "Label hotfix and rollback PRs consistently so heuristic detection is more reliable."
+      ]
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": {
+        "percentage": 19,
+        "failedRuns": 19,
+        "totalRuns": 100
+      },
+      "tier": "Medium",
+      "confidence": "high",
+      "evidenceSources": ["GitHub Actions Workflow Runs"],
+      "caveats": [
+        "Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.",
+        "DORA's Change Fail Rate requires production deployment data and is computed separately."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 100,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Workflow runs with conclusion='failure' are counted as failures. Cancelled and skipped runs are excluded."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 26
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": ["GitHub Pull Requests (rollback/hotfix title/label heuristic)"],
+      "caveats": [
+        "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking.",
+        "No production deployment data found. Using merged PRs as deployment proxy."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 26,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Merged PRs with rollback/hotfix/revert in title or labels are treated as rework deployments.",
+        "Teams that don't label rework PRs will appear to have a lower than actual rework rate."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events to measure actual production deployment rework rate.",
+        "Label all rollback, hotfix, and revert PRs consistently."
+      ]
+    }
+  },
+  "vulnerabilities": [
+    {
+      "packageName": "example-dependency",
+      "currentVersion": "1.0.0",
+      "vulnId": "DEMO-EXISTING-001",
+      "summary": "Synthetic existing finding, not a real advisory",
+      "severity": "high",
+      "aliases": ["DEMO-ALIAS-001"],
+      "fixedVersion": null
+    }
+  ],
+  "scannedManifests": ["Synthetic npm fixture"],
+  "vulnerabilityScan": {
+    "status": "complete",
+    "totalDependencies": 2,
+    "queriedDependencies": 2,
+    "failedQueries": 0
+  },
+  "provenance": {
+    "tool": {
+      "name": "delivery-intel",
+      "version": "1.9.0"
+    },
+    "scoringModel": "delivery-v1",
+    "mode": "oss",
+    "policy": {
+      "warnPipelineFailureRate": 20,
+      "warnChangeFailRate": 15,
+      "warnRecoveryHours": 24,
+      "warnLeadTimeHours": 168,
+      "blockOnCriticalVulns": false,
+      "warnOnHighVulns": true
+    },
+    "blockingEnabled": false
+  }
+}

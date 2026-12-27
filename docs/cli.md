@@ -3,9 +3,9 @@
 The npm package provides `delivery-intel`; the dashboard requires a source checkout. Commands below use the version that introduced this documentation refresh. Replace repository and PR placeholders with accessible resources.
 
 ```bash
-npx --yes delivery-intel@1.8.6 --help
-npx --yes delivery-intel@1.8.6 --version
-npx --yes delivery-intel@1.8.6 owner/repo --v2 --json --output report.json
+npx --yes delivery-intel@1.9.0 --help
+npx --yes delivery-intel@1.9.0 --version
+npx --yes delivery-intel@1.9.0 owner/repo --v2 --json --output report.json
 ```
 
 ## Authentication and compatibility
@@ -31,6 +31,7 @@ Use Node.js 22+ for current dependency compatibility. Release and package CI cur
 | `--pr <number>`   | PR number for AIDT.                                                                                          |
 | `--no-spinner`    | Disable the animated scanning sequence.                                                                      |
 | `--token <token>` | Explicit credential; prefer environment or GitHub CLI authentication.                                        |
+| `--config <file>` | Load an explicitly named, bounded JSON policy file; does not enable blocking.                                  |
 | `--version`, `-v` | Print the installed package version.                                                                         |
 | `--help`, `-h`    | Print help without making an analysis request.                                                               |
 
@@ -45,6 +46,19 @@ V2 JSON includes `schemaVersion`, `repo`, `fetchedAt`, `metrics`, `scores`, `vul
 - `2`: score threshold failed or an enabled blocking policy was triggered.
 
 A successful exit can include warnings, unknown metrics, or low confidence. A failing score gate can still leave a JSON report for inspection. Check the output and confidence before using a result for enforcement.
+
+## Explicit policy configuration
+
+Configuration is opt-in with `--config <file>`; there is no automatic discovery. Files must be regular JSON files no larger than 64 KiB, use `schemaVersion: 1`, and contain only recognised fields. Invalid values and unknown keys fail with exit `1`. Resolution order is built-in defaults, config values, then explicit CLI overrides such as `--fail-below`. Providing configuration does not activate `--block` or another blocking policy by itself. See [`examples/policy.json`](../examples/policy.json).
+
+## Compare saved reports offline
+
+```bash
+npx --yes delivery-intel@1.9.0 report current.json --baseline previous.json --json
+npx --yes delivery-intel@1.9.0 report current.json --baseline previous.json --fail-on-regression --config examples/policy.json
+```
+
+This command validates and compares local v2 JSON reports without credentials or network access. It groups findings by package plus shared advisory IDs/aliases, so an installed-version change alone does not count as a new advisory. It reports added, resolved, unchanged, and severity-escalated findings. The optional gate considers new or escalated findings at `high` severity by default; `regression.minimumSeverity` can be `high` or `critical`. It exits `2` for a defined regression, `1` when required scan coverage is inconclusive, and `0` for pass or descriptive-only mode. A pass is limited to extracted dependencies in matching scanned manifests where both reports recorded completed query coverage. Scores and metric deltas never gate and are not proof of causality. See [synthetic examples](../examples/offline/README.md) and the [architecture](architecture.md).
 
 ## Posting a PR comment
 

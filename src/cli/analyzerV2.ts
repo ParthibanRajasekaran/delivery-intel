@@ -50,7 +50,11 @@ import { computeDeploymentReworkRate } from "../metrics/deploymentReworkRate.js"
 
 // Security
 import { extractAllDependencies } from "../security/extractors/index.js";
-import { scanVulnerabilitiesV2 } from "../security/vulnerabilityEngine.js";
+import {
+  scanVulnerabilitiesWithStatus,
+  type VulnerabilityScanStatus,
+} from "../security/vulnerabilityEngine.js";
+import type { ReportProvenance } from "./reportProvenance.js";
 
 // Scoring
 import { computeDeliveryScore } from "../scoring/deliveryScore.js";
@@ -81,6 +85,8 @@ export interface AnalysisResultV2 {
   repoProfile: RepoEvidenceProfile;
   metrics: MetricSuite;
   vulnerabilities: DependencyVulnerability[];
+  vulnerabilityScan?: VulnerabilityScanStatus;
+  provenance?: ReportProvenance;
   /** Which manifest files were scanned. */
   scannedManifests: string[];
   scores: {
@@ -188,7 +194,7 @@ export async function analyzeV2(
 
   // 5. Extract dependencies and scan for vulnerabilities
   const { deps, sources } = extractAllDependencies(rawEvidence.manifestFiles);
-  const vulnerabilities = await scanVulnerabilitiesV2(deps);
+  const { vulnerabilities, vulnerabilityScan } = await scanVulnerabilitiesWithStatus(deps);
 
   // 6. Score
   const deliveryScore = computeDeliveryScore(metrics, vulnerabilities);
@@ -225,6 +231,7 @@ export async function analyzeV2(
     metrics,
     vulnerabilities,
     scannedManifests: sources,
+    vulnerabilityScan,
     scores: { delivery: deliveryScore },
     recommendations,
     dailyDeployments,

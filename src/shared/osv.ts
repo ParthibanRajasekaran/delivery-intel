@@ -66,7 +66,10 @@ export function classifySeverity(severity?: OsvVulnSeverity[]): string {
   if (!severity || severity.length === 0) {
     return "unknown";
   }
-  const cvss = Number.parseFloat(severity[0].score);
+  const cvss = Number(severity[0].score);
+  if (severity[0].score.trim() === "" || !Number.isFinite(cvss) || cvss < 0 || cvss > 10) {
+    return "unknown";
+  }
   if (cvss >= 9) {
     return "critical";
   }

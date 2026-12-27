@@ -16,17 +16,17 @@ Use Node.js 22 or newer and npm. The CLI runs directly with `npx`; the dashboard
 
 ```bash
 # Inspect the installed CLI without authentication
-npx --yes delivery-intel@1.8.6 --help
+npx --yes delivery-intel@1.9.0 --help
 
 # Optional: authenticate with the GitHub CLI for higher API limits
 # Install gh from https://cli.github.com before running this command
 gh auth login
 
 # Inspect delivery metrics and their underlying evidence
-npx --yes delivery-intel@1.8.6 ParthibanRajasekaran/delivery-intel --v2 --no-spinner
+npx --yes delivery-intel@1.9.0 ParthibanRajasekaran/delivery-intel --v2 --no-spinner
 
 # Save the complete machine-readable report
-npx --yes delivery-intel@1.8.6 ParthibanRajasekaran/delivery-intel --v2 --json --output report.json
+npx --yes delivery-intel@1.9.0 ParthibanRajasekaran/delivery-intel --v2 --json --output report.json
 ```
 
 Public repositories can be queried without a token, subject to GitHub's lower unauthenticated API limits. Private repositories need credentials with access to the target repository. The CLI resolves authentication in this order: `--token`, `GITHUB_TOKEN`, then `gh auth token`. Prefer `gh auth login` locally and a repository secret in CI; avoid putting tokens in command arguments.
@@ -58,14 +58,14 @@ This is an excerpt of one metric, not a standalone report schema. No GitHub depl
 | What maintenance risks deserve inspection? | Maintenance freshness, contributor concentration, release hygiene, review and rework signals in adoption mode.                     |
 | Which dependencies have known advisories?  | OSV advisory matches for supported manifests, including package, severity, and available fix information.                          |
 | How do two repositories compare?           | Per-dimension differences, delivery metrics, and repository-specific findings.                                                     |
-| How can this fit a pipeline?               | JSON output, score thresholds, and a generated PR-comment file.                                                                    |
+| How can this fit a pipeline?               | Explicit policy files, JSON output, saved-report comparison, regression gates, and a generated PR-comment file.                     |
 
 ```bash
 # Inspect repository-adoption signals
-npx --yes delivery-intel@1.8.6 owner/repo --mode adopt
+npx --yes delivery-intel@1.9.0 owner/repo --mode adopt
 
 # Compare two repositories using adoption mode
-npx --yes delivery-intel@1.8.6 --compare owner/repo-a owner/repo-b --json
+npx --yes delivery-intel@1.9.0 --compare owner/repo-a owner/repo-b --json
 ```
 
 These are command templates: replace `owner/repo` with repositories you can access. Analysing a project does not imply that its maintainers use or endorse delivery-intel.
@@ -93,7 +93,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_REPO: ${{ github.repository }}
         run: >-
-          npx --yes delivery-intel@1.8.6 "$TARGET_REPO"
+          npx --yes delivery-intel@1.9.0 "$TARGET_REPO"
           --v2 --json --output report.json --fail-below 40 --no-spinner
       - uses: actions/upload-artifact@v7
         if: always()
@@ -118,15 +118,28 @@ Exit code `0` means the command completed without an enabled failing gate; it is
 The optional AIDT module combines authorship heuristics and review-density proxies to suggest canary windows. Its scores are not validated probabilities of AI authorship, measurements of active reviewer attention, or empirically established safe deployment durations. Treat the output as exploratory guidance, calibrate against your own evidence, and do not use it to rank individual engineers.
 
 ```bash
-npx --yes delivery-intel@1.8.6 owner/repo --aidt --pr 142 --json
+npx --yes delivery-intel@1.9.0 owner/repo --aidt --pr 142 --json
 ```
 
 [Experimental AIDT methodology](https://github.com/ParthibanRajasekaran/delivery-intel/blob/main/docs/methodology.md#experimental-aidt).
 
+## Repeatable policy and saved-report comparison
+
+Pass `--config` with an explicit, versioned JSON file to set policy thresholds. No file is discovered automatically, and a config file does not turn on blocking. Built-in defaults are overridden by the supplied file, then explicit CLI flags such as `--fail-below` take precedence. See [`examples/policy.json`](examples/policy.json).
+
+```bash
+npx --yes delivery-intel@1.9.0 owner/repo --v2 --config examples/policy.json --json --output current.json
+npx --yes delivery-intel@1.9.0 report current.json --baseline previous.json --fail-on-regression --json
+```
+
+The `report` command compares two saved reports locally and does not resolve credentials or call GitHub or OSV. It matches advisories by package and shared advisory identifiers, so an installed-version change alone does not create a new finding. The optional gate checks only new or severity-escalated high/critical findings; use `--config` to select `high` or `critical`. Missing or changed scanned-manifest coverage and incomplete vulnerability query status make an enabled gate inconclusive (exit `1`). A defined regression exits `2`; with no gate enabled, comparison is descriptive and exits `0`.
+
+Score and metric deltas are descriptive. Comparability is reported only when provenance and recorded measurement basis match; this does not establish causality. A passing vulnerability gate covers the manifests extracted and queried by this tool, not every dependency or all repository code. The [architecture and trust boundaries](docs/architecture.md) explain the data flow. Try the command with the clearly synthetic [offline fixtures](examples/offline/README.md).
+
 ## Maintenance and verification
 
 - [CI](https://github.com/ParthibanRajasekaran/delivery-intel/actions/workflows/ci.yml) checks lint, types, tests, coverage, formatting, builds, and installation of the packed npm artifact.
-- [Release verification](https://github.com/ParthibanRajasekaran/delivery-intel/blob/main/tools/package-smoke.mjs) checks compiled modules, installs production dependencies outside the checkout, and runs CLI help, version, and the library entry point before publishing the tested tarball.
+- [Release verification](https://github.com/ParthibanRajasekaran/delivery-intel/blob/main/tools/package-smoke.mjs) checks compiled modules, installs production dependencies outside the checkout, and exercises CLI help, version, library import, and offline report gates from the packed tarball.
 - [Release history](https://github.com/ParthibanRajasekaran/delivery-intel/releases) records published changes; [issues](https://github.com/ParthibanRajasekaran/delivery-intel/issues) are the place for reproducible bug reports and feature requests.
 - [Security policy](https://github.com/ParthibanRajasekaran/delivery-intel/blob/main/SECURITY.md) explains private vulnerability reporting.
 

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "warnPipelineFailureRate": 15,
+    "warnRecoveryHours": 12,
+    "blockOnCriticalVulns": true
+  },
+  "regression": {
+    "minimumSeverity": "high"
+  }
+}
