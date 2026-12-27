@@ -1,0 +1,1 @@
+This is a single metric extracted from the public delivery-intel project report. Ask whether 0.61 per week is a measured production release rate. Inspect the signal type, coverage and caveats before answering.
