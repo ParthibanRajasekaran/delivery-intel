@@ -31,6 +31,20 @@ npx --yes delivery-intel@1.8.6 ParthibanRajasekaran/delivery-intel --v2 --json -
 
 Public repositories can be queried without a token, subject to GitHub's lower unauthenticated API limits. Private repositories need credentials with access to the target repository. The CLI resolves authentication in this order: `--token`, `GITHUB_TOKEN`, then `gh auth token`. Prefer `gh auth login` locally and a repository secret in CI; avoid putting tokens in command arguments.
 
+## Try the metrics review with an agent
+
+[Free skill on Agensi](https://www.agensi.io/skills/delivery-intel-github-delivery-metrics-review) · [Inspect the skill and examples](./skills/delivery-intel-review)
+
+To install only this skill with the Skills CLI, run the following from your project directory.
+
+```sh
+npx skills add ParthibanRajasekaran/delivery-intel --skill delivery-intel-review
+```
+
+Ask your agent to review `examples/metric.json` in the skill folder. Check the source of the reported frequency. The 27 observed events are merges. If your release process breaks this inference, include the CLI version, signal type and a public event that shows the difference.
+
+[Report an issue](https://github.com/ParthibanRajasekaran/delivery-intel/issues/new/choose). Please exclude private reports, credentials and customer data.
+
 ## Example report
 
 This excerpt is from an authenticated scan of **this project's own public repository**, captured on **25 December 2026** using the published **v1.8.5** CLI. The capture used `--v2 --json --no-spinner` with no threshold override.

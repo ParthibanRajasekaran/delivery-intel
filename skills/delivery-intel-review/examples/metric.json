@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "ParthibanRajasekaran",
+    "repo": "delivery-intel"
+  },
+  "fetchedAt": "2026-12-26T23:38:14.542Z",
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 0.61,
+        "signalType": "merged_prs"
+      },
+      "tier": "Medium",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (merged, used as deployment proxy)"
+      ],
+      "caveats": [
+        "No GitHub Deployment data found. Using merged PRs as a proxy for deployment frequency. This may overstate actual production deployments if not all merges trigger a deploy."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 27,
+        "windowDays": 308
+      },
+      "assumptions": [
+        "Every merged PR is assumed to trigger a production deployment.",
+        "Repos that batch releases or require manual gates will show inflated frequency."
+      ],
+      "howToImproveAccuracy": [
+        "Add a deploy workflow that emits GitHub deployment events (see Fix Pack: missing-deployment-tracking)."
+      ]
+    }
+  }
+}
