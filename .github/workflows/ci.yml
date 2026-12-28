@@ -16,6 +16,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   # ── Lint ──────────────────────────────────────────────────────────────────
   lint:
@@ -25,6 +28,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -42,6 +47,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -59,6 +66,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -85,6 +94,8 @@ jobs:
     needs: [lint, typecheck, test, audit, format]
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -106,6 +117,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 20
@@ -121,6 +134,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -130,6 +145,10 @@ jobs:
       - run: npm ci --legacy-peer-deps
       - run: npm audit --audit-level=high --omit=dev
 
+      - name: Audit development and dashboard dependencies (advisory)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
   # ── Format Check ──────────────────────────────────────────────────────────
   format:
     name: Format Check
@@ -138,6 +157,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -146,3 +167,16 @@ jobs:
 
       - run: npm ci --legacy-peer-deps
       - run: npm run format:check
+
+  contribution-gate:
+    name: Contribution gate
+    if: always()
+    needs: [lint, typecheck, test, build, package, audit, format]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require all blocking jobs to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node -e 'const jobs = Object.entries(JSON.parse(process.env.RESULTS)); for (const [name, job] of jobs) console.log(name + ": " + job.result); if (jobs.some(([, job]) => job.result !== "success")) process.exit(1);'
