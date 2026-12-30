@@ -34,6 +34,19 @@ describe("saved report boundary", () => {
       expect(() => parseSavedReport({ ...sample(), fetchedAt })).toThrow("fetchedAt");
     },
   );
+  it("normalizes and deduplicates manifest paths using stable code-unit ordering", () => {
+    const data = {
+      ...sample(),
+      scannedManifests: ["z.json", "a.json", "Z.json", "a.json", "10.json", "2.json"],
+    };
+    expect(parseSavedReport(data).scannedManifests).toEqual([
+      "10.json",
+      "2.json",
+      "Z.json",
+      "a.json",
+      "z.json",
+    ]);
+  });
   it("rejects control characters in printable identifiers", () => {
     const data = sample();
     data.repo.owner = "owner\x1b[0m";

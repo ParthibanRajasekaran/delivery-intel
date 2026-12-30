@@ -91,11 +91,19 @@ function choice<T extends string>(value: unknown, options: readonly T[], field: 
   }
   return value as T;
 }
+/** Stable UTF-16 code-unit ordering, independent of the host locale. */
+export function compareReportStrings(a: string, b: string): number {
+  if (a === b) {
+    return 0;
+  }
+  return a < b ? -1 : 1;
+}
+
 function strings(value: unknown, field: string, max = 1000): string[] {
   if (!Array.isArray(value) || value.length > max) {
     return invalid(field);
   }
-  return [...new Set(value.map((entry) => text(entry, field)))].sort();
+  return [...new Set(value.map((entry) => text(entry, field)))].sort(compareReportStrings);
 }
 function confidence(value: unknown, field: string): MetricConfidence {
   return choice(value, ["high", "medium", "low", "unknown"], field);

@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { loadPolicyConfig, resolveRegressionOptions } from "./policyConfig.js";
-import { loadSavedReport } from "./savedReport.js";
+import { compareReportStrings, loadSavedReport } from "./savedReport.js";
 import { compareSavedReports, renderReportComparison } from "./reportComparison.js";
 
 export const REPORT_HELP = `Compare saved v2 reports locally; no authentication or network requests.
@@ -143,7 +143,7 @@ export function executeReportCommand(args: string[]): { output: string; exitCode
     comparison.warnings.push(
       "Offline comparison does not re-evaluate supplied live policy thresholds; it compares saved evidence and applies only regression settings.",
     );
-    comparison.warnings.sort();
+    comparison.warnings.sort(compareReportStrings);
   }
   const json = JSON.stringify(comparison, null, 2);
   if (options.output) {

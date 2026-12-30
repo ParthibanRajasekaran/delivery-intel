@@ -1,5 +1,5 @@
 import type { ComparableMetric, SavedReport, SavedVulnerability, Severity } from "./savedReport.js";
-import { METRIC_KEYS } from "./savedReport.js";
+import { compareReportStrings, METRIC_KEYS } from "./savedReport.js";
 
 const SEVERITY: Record<Severity, number> = { unknown: -1, low: 0, medium: 1, high: 2, critical: 3 };
 export interface ComparedFinding {
@@ -52,7 +52,7 @@ function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 function sorted(values: string[]): string[] {
-  return [...new Set(values)].sort();
+  return [...new Set(values)].sort(compareReportStrings);
 }
 function metricReasons(before: ComparableMetric, after: ComparableMetric): string[] {
   const reasons: string[] = [];
