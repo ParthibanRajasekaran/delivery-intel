@@ -1186,7 +1186,7 @@ exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR commen
       "id": "maintainer-concentration",
       "title": "High maintainer concentration",
       "severity": "warning",
-      "evidence": "Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors",
+      "evidence": "One author accounts for 71% of 170 commits. 3 total contributors",
       "metric": 71,
       "threshold": 70,
       "recommendation": "Distribute ownership through CODEOWNERS, pair programming, and documented contribution guides"
@@ -1213,7 +1213,7 @@ exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR commen
     "risks": [
       "Frequent rollbacks or hotfixes: 16% of merged PRs are rollbacks (8) or hotfixes (8) out of 100 total",
       "CI reliability concerns: 17% overall CI failure rate (17/100 runs). Worst: \\"CI\\" at 17%",
-      "High maintainer concentration: Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors"
+      "High maintainer concentration: One author accounts for 71% of 170 commits. 3 total contributors"
     ],
     "firstFix": "Add pre-merge validation (staging deploys, canary checks) to catch issues before they reach production"
   },
@@ -1356,7 +1356,7 @@ VERDICT
      Risks:
        − Frequent rollbacks or hotfixes: 16% of merged PRs are rollbacks (8) or hotfixes (8) out of 100 total
        − CI reliability concerns: 17% overall CI failure rate (17/100 runs). Worst: "CI" at 17%
-       − High maintainer concentration: Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors
+       − High maintainer concentration: One author accounts for 71% of 170 commits. 3 total contributors
      First fix: Add pre-merge validation (staging deploys, canary checks) to catch issues before they reach production
 
 FORENSIC SIGNALS  (4 detected)
@@ -1368,7 +1368,7 @@ FORENSIC SIGNALS  (4 detected)
      17% overall CI failure rate (17/100 runs). Worst: "CI" at 17%
      → Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric
   ▲ High maintainer concentration
-     Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors
+     One author accounts for 71% of 170 commits. 3 total contributors
      → Distribute ownership through CODEOWNERS, pair programming, and documented contribution guides
   · Weak release hygiene
      0% of releases lack semver tags. 0% conventional commits

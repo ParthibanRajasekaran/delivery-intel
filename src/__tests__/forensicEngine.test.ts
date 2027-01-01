@@ -66,6 +66,47 @@ function makeDefaultMetrics(): MetricSuite {
 // ---------------------------------------------------------------------------
 
 describe("forensicEngine", () => {
+  describe("maintainer-concentration", () => {
+    const concentration = (contributors: { login: string; contributions: number }[]) =>
+      computeForensicSignals([], makeDefaultMetrics(), { contributors }).find(
+        (s) => s.id === "maintainer-concentration",
+      );
+
+    it("reports the share of commits without naming anyone", () => {
+      const signal = concentration([
+        { login: "alice-example", contributions: 80 },
+        { login: "bob-example", contributions: 20 },
+      ]);
+      expect(signal?.evidence).toBe(
+        "One author accounts for 80% of 100 commits. 2 total contributors",
+      );
+      expect(signal?.metric).toBe(80);
+      expect(signal?.severity).toBe("warning");
+      expect(JSON.stringify(signal)).not.toMatch(/alice-example|bob-example/);
+    });
+
+    it("escalates above 90% and stays quiet when ownership is spread", () => {
+      expect(
+        concentration([
+          { login: "alice-example", contributions: 95 },
+          { login: "bob-example", contributions: 5 },
+        ])?.severity,
+      ).toBe("critical");
+      expect(
+        concentration([
+          { login: "alice-example", contributions: 50 },
+          { login: "bob-example", contributions: 50 },
+        ]),
+      ).toBeUndefined();
+    });
+
+    it("flags a single contributor without naming them", () => {
+      const signal = concentration([{ login: "alice-example", contributions: 10 }]);
+      expect(signal?.severity).toBe("warning");
+      expect(JSON.stringify(signal)).not.toContain("alice-example");
+    });
+  });
+
   describe("merge-to-deploy-lag", () => {
     it("detects slow merge-to-deploy pipeline", () => {
       const events: EvidenceEvent[] = [

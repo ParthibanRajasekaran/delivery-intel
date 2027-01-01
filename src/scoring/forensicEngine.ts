@@ -438,8 +438,7 @@ function detectMaintainerConcentration(contributors: RawContributor[]): Forensic
     return null;
   }
 
-  const sorted = [...contributors].sort((a, b) => b.contributions - a.contributions);
-  const topShare = sorted[0].contributions / total;
+  const topShare = Math.max(...contributors.map((c) => c.contributions)) / total;
 
   if (topShare <= MAINTAINER_CONCENTRATION_WARN) {
     return null;
@@ -449,7 +448,7 @@ function detectMaintainerConcentration(contributors: RawContributor[]): Forensic
     id: "maintainer-concentration",
     title: "High maintainer concentration",
     severity: topShare > 0.9 ? "critical" : "warning",
-    evidence: `Top contributor (${sorted[0].login}) owns ${Math.round(topShare * 100)}% of ${total} commits. ${contributors.length} total contributors`,
+    evidence: `One author accounts for ${Math.round(topShare * 100)}% of ${total} commits. ${contributors.length} total contributors`,
     metric: Math.round(topShare * 100),
     threshold: Math.round(MAINTAINER_CONCENTRATION_WARN * 100),
     recommendation:
