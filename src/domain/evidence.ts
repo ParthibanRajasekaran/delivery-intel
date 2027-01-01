@@ -25,14 +25,7 @@ export interface RawDeploymentStatus {
   id: number;
   deploymentId: number;
   state:
-    | "error"
-    | "failure"
-    | "inactive"
-    | "in_progress"
-    | "queued"
-    | "pending"
-    | "success"
-    | string;
+    "error" | "failure" | "inactive" | "in_progress" | "queued" | "pending" | "success" | string;
   environment: string | null;
   created_at: string;
 }
