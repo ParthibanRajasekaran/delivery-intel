@@ -1,4 +1,4 @@
-import type { DependencyExtractor } from "./index.js";
+import type { DependencyExtractor } from "./types.js";
 import type { ParsedDependency } from "../../shared/parsers.js";
 
 /** Minimal poetry.lock parser — extracts [[package]] entries. */
