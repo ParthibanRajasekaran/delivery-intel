@@ -39,6 +39,31 @@ export default tseslint.config(
     },
   },
   {
+    // Collectors report failures as values (ADR-002). A catch must bind the
+    // error so it can be classified, and must not return it away as data.
+    files: ["src/collectors/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { caughtErrors: "all", argsIgnorePattern: "^_" },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "CatchClause[param=null]",
+          message:
+            "Bind the error and classify it (see collectors/github/result.ts). A bare catch hides a failed source as no data (ADR-002).",
+        },
+        {
+          selector:
+            "CatchClause > BlockStatement > ReturnStatement[argument.type='ArrayExpression'][argument.elements.length=0]",
+          message:
+            "Do not turn a failure into an empty list. Return unavailable(...) so the gap is visible (ADR-002).",
+        },
+      ],
+    },
+  },
+  {
     // Standalone Node scripts
     files: ["tools/**/*.mjs"],
     rules: { "no-console": "off" },
