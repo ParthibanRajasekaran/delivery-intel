@@ -5,19 +5,21 @@
 import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawRelease } from "../../domain/evidence.js";
+import type { CollectorResult } from "../../domain/collection.js";
+import { complete, hasNextPage, truncated, unavailable } from "./result.js";
 
 export async function collectReleases(
   octokit: Octokit,
   id: RepoIdentifier,
   perPage = 100,
-): Promise<RawRelease[]> {
+): Promise<CollectorResult<RawRelease[]>> {
   try {
-    const { data } = await octokit.repos.listReleases({
+    const { data, headers } = await octokit.repos.listReleases({
       owner: id.owner,
       repo: id.repo,
       per_page: perPage,
     });
-    return data.map((r) => ({
+    const releases: RawRelease[] = data.map((r) => ({
       id: r.id,
       tag_name: r.tag_name,
       name: r.name ?? null,
@@ -26,7 +28,10 @@ export async function collectReleases(
       prerelease: r.prerelease,
       draft: r.draft,
     }));
-  } catch {
-    return [];
+    return hasNextPage(headers)
+      ? truncated("releases", releases, releases.length)
+      : complete("releases", releases, releases.length);
+  } catch (err) {
+    return unavailable("releases", [], err);
   }
 }
