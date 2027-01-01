@@ -1,0 +1,57 @@
+# ============================================================================
+# PR scope
+# ============================================================================
+# Every pull request says what it touches by ticking boxes in its description.
+# This check compares that declaration with the files the PR really changes,
+# and enforces what each area owes (code changes travel with a test change).
+# Like the protected-paths gate it checks out nothing: it downloads the policy
+# from the default branch through the API, so a PR cannot edit its own rules.
+# While the policy is not on the default branch yet (the PR that introduces
+# it), the check reports that and passes.
+# ============================================================================
+
+name: PR scope
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: pr-scope-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-scope:
+    name: PR scope
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Evaluate PR scope
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pr-scope"
+          mkdir -p "$dir"
+          for f in protected-paths.mjs pr-scope.mjs pr-scope.json; do
+            code=$(curl --silent --show-error --location --proto "=https" --proto-redir "=https" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github.raw+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/tools/$f?ref=$DEFAULT_BRANCH" \
+              -o "$dir/$f" -w '%{http_code}')
+            if [ "$code" = "404" ]; then
+              echo "::warning::tools/$f is not on $DEFAULT_BRANCH yet, so the scope policy is not active."
+              exit 0
+            fi
+            if [ "$code" != "200" ]; then
+              echo "::error::could not download tools/$f (HTTP $code)"
+              exit 1
+            fi
+          done
+          node "$dir/pr-scope.mjs"

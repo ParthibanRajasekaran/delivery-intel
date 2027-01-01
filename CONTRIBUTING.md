@@ -43,9 +43,14 @@ Small pull requests get reviewed faster: one concern per pull request, one reaso
 | Baseline and contract tests | Any change to recorded output, exit codes, package surface, or per-person data |
 | Coverage ratchet | Coverage dropping. Floors live in `coverage-baseline.json` and only go up |
 | Fixture scan | Tokens, emails and control characters in fixtures and recorded examples |
+| PR scope | A description that does not say what the PR touches, a declaration that leaves out an area the diff changes, and code changes without a test change |
 | Protected paths | Changes to CI, lint, architecture, contract and tool files without a maintainer label |
 
 If a gate blocks you, fix the code. Do not loosen the gate.
+
+## Declaring scope
+
+The pull request template has a Scope section. Tick every area your change touches: measurement, data collection, CLI output and Action, dashboard, tooling, dependencies. The `PR scope` check compares your boxes with the files in the diff and fails if they disagree, so an agent cannot quietly change CI while reporting a docs fix. Code areas also need a test change in the same PR. If no test can apply, for example a pure reformat, a maintainer applies the `tests-exempt` label.
 
 ## Protected files
 

@@ -1,0 +1,94 @@
+{
+  "comment": "What each area of the repo is, and what a PR that touches it owes. Read from the base branch, so a PR cannot edit its own rules.",
+  "exemptLabel": "tests-exempt",
+  "testPaths": ["src/__tests__/"],
+  "areas": [
+    {
+      "id": "measurement",
+      "label": "Measurement (metrics, scoring, domain, normalize, authorship)",
+      "paths": [
+        "src/metrics/",
+        "src/scoring/",
+        "src/domain/",
+        "src/normalize/",
+        "src/types/",
+        "src/aidt/"
+      ],
+      "needsTests": true,
+      "declare": true
+    },
+    {
+      "id": "collection",
+      "label": "Data collection (collectors, security, shared)",
+      "paths": ["src/collectors/", "src/security/", "src/shared/"],
+      "needsTests": true,
+      "declare": true
+    },
+    {
+      "id": "output",
+      "label": "CLI output and GitHub Action (cli, action.yml)",
+      "paths": ["src/cli/", "action.yml"],
+      "needsTests": true,
+      "declare": true
+    },
+    {
+      "id": "dashboard",
+      "label": "Legacy dashboard (app, components, lib)",
+      "paths": ["src/app/", "src/components/", "src/lib/"],
+      "needsTests": true,
+      "declare": true
+    },
+    {
+      "id": "tooling",
+      "label": "CI, tooling and agent rules (workflows, tools, lint, AGENTS.md, skills)",
+      "paths": [
+        ".github/workflows/",
+        ".github/CODEOWNERS",
+        ".github/copilot-instructions.md",
+        ".husky/",
+        ".dependency-cruiser.cjs",
+        "eslint.config.mjs",
+        "vitest.config.ts",
+        "tsconfig.json",
+        "tsconfig.cli.json",
+        "tools/",
+        "src/jittest/",
+        "skills/",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "Dockerfile"
+      ],
+      "needsTests": false,
+      "declare": true
+    },
+    {
+      "id": "dependencies",
+      "label": "Dependencies (package.json, lockfile)",
+      "paths": ["package.json", "package-lock.json"],
+      "needsTests": false,
+      "declare": true
+    },
+    {
+      "id": "docs",
+      "label": "Documentation",
+      "paths": [
+        "docs/",
+        "README.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "CHANGELOG.md",
+        ".github/ISSUE_TEMPLATE/",
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ],
+      "needsTests": false,
+      "declare": false
+    },
+    {
+      "id": "tests",
+      "label": "Tests",
+      "paths": ["src/__tests__/"],
+      "needsTests": false,
+      "declare": false
+    }
+  ]
+}

@@ -30,4 +30,5 @@ npm run build:cli && npm run test:package
 - Change behaviour and tests together. A bug fix starts with a test that fails.
 - Follow existing patterns; read the neighbouring code and the ADRs in `docs/adr/` first.
 - If a rule here blocks legitimate work, stop and ask a maintainer in the PR. Do not route around it.
+- Fill in the Scope section of the PR template honestly. CI compares your ticked areas with the diff, and code changes need a test change in the same PR.
 - Describe in the PR what you changed and how you checked it. State what you did not verify.
