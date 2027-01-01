@@ -24,8 +24,8 @@ export interface RawDeployment {
 export interface RawDeploymentStatus {
   id: number;
   deploymentId: number;
-  state:
-    "error" | "failure" | "inactive" | "in_progress" | "queued" | "pending" | "success" | string;
+  /** GitHub sends "error", "failure", "inactive", "in_progress", "queued", "pending" or "success", and may add more. */
+  state: string;
   environment: string | null;
   created_at: string;
 }
