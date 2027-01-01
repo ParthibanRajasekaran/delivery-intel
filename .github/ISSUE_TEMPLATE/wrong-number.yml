@@ -1,0 +1,63 @@
+name: A number looks wrong
+description: A metric, score, confidence or caveat does not match what you expect
+title: "[Wrong number] "
+labels: ["measurement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. Please do not paste tokens or private repository data. Use a public repository if you can.
+  - type: input
+    id: version
+    attributes:
+      label: delivery-intel version
+      description: Output of `npx delivery-intel --version`
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: npx delivery-intel owner/repo --v2 --json
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repository (if public)
+      placeholder: owner/repo
+  - type: dropdown
+    id: metric
+    attributes:
+      label: Which number is wrong
+      options:
+        - Deployment frequency
+        - Change lead time
+        - Change fail rate
+        - Failed deployment recovery time
+        - Pipeline failure rate
+        - Delivery score or grade
+        - Confidence or caveats
+        - Vulnerabilities
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and why
+      description: For example, the number of deployments you can see in the GitHub UI.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What the tool reported
+      description: The relevant part of the JSON or terminal output, including the confidence and the sample size.
+    validations:
+      required: true
+  - type: textarea
+    id: collection
+    attributes:
+      label: Warnings or errors
+      description: Anything printed to stderr, and whether the token had access to deployments and workflow runs.
