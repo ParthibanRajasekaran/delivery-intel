@@ -100,6 +100,17 @@ export function truncated<T>(
   return { data, collection };
 }
 
+/** A list read in one page: complete, or truncated when a next page exists. */
+export function fromPage<T>(
+  source: SourceId,
+  data: T[],
+  headers: Record<string, unknown> | undefined,
+): CollectorResult<T[]> {
+  return hasNextPage(headers)
+    ? truncated(source, data, data.length)
+    : complete(source, data, data.length);
+}
+
 /** A source that could not be read, for an already-classified reason. */
 export function unavailableAs<T>(
   source: SourceId,

@@ -6,7 +6,7 @@ import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawPullRequest } from "../../domain/evidence.js";
 import type { CollectorResult } from "../../domain/collection.js";
-import { complete, hasNextPage, truncated, unavailable } from "./result.js";
+import { fromPage, unavailable } from "./result.js";
 
 export async function collectPullRequests(
   octokit: Octokit,
@@ -31,9 +31,7 @@ export async function collectPullRequests(
       head_sha: pr.head?.sha ?? null,
       labels: pr.labels?.map((l) => l.name ?? "").filter(Boolean) ?? [],
     }));
-    return hasNextPage(headers)
-      ? truncated("pullRequests", prs, prs.length)
-      : complete("pullRequests", prs, prs.length);
+    return fromPage("pullRequests", prs, headers);
   } catch (err) {
     return unavailable("pullRequests", [], err);
   }

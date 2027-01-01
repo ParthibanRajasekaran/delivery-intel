@@ -5,14 +5,16 @@
 import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawIssue } from "../../domain/evidence.js";
+import type { CollectorResult } from "../../domain/collection.js";
+import { fromPage, unavailable } from "./result.js";
 
 export async function collectIssues(
   octokit: Octokit,
   id: RepoIdentifier,
   perPage = 100,
-): Promise<RawIssue[]> {
+): Promise<CollectorResult<RawIssue[]>> {
   try {
-    const { data } = await octokit.issues.listForRepo({
+    const { data, headers } = await octokit.issues.listForRepo({
       owner: id.owner,
       repo: id.repo,
       state: "all",
@@ -20,7 +22,7 @@ export async function collectIssues(
       direction: "desc",
       per_page: perPage,
     });
-    return data
+    const issues: RawIssue[] = data
       .filter((i) => !i.pull_request) // exclude PRs from the issues endpoint
       .map((i) => ({
         number: i.number,
@@ -30,7 +32,8 @@ export async function collectIssues(
         created_at: i.created_at,
         closed_at: i.closed_at ?? null,
       }));
-  } catch {
-    return [];
+    return fromPage("issues", issues, headers);
+  } catch (err) {
+    return unavailable("issues", [], err);
   }
 }

@@ -47,7 +47,7 @@ describe("capConfidence", () => {
 
 describe("vocabulary", () => {
   it("has the documented closed sets", () => {
-    expect(SOURCE_IDS).toHaveLength(8);
+    expect(SOURCE_IDS).toHaveLength(12);
     expect([...COLLECTION_STATES]).toEqual(["complete", "partial", "unavailable"]);
     expect([...METRIC_STATES]).toContain("withheld");
   });

@@ -16,6 +16,10 @@ export const SOURCE_IDS = [
   "vulnerabilities",
   "repoMeta",
   "prFacts",
+  "releases",
+  "issues",
+  "contributors",
+  "manifests",
 ] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 

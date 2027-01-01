@@ -1,11 +1,17 @@
 // @vitest-environment node
 import { describe, it, expect, afterEach } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
 import { Octokit } from "@octokit/rest";
 import { startGithubStub, paginate, type GithubStub } from "./support/githubStub.js";
 import { collectWorkflowRuns } from "../collectors/github/workflowRuns.js";
 import { collectPullRequests } from "../collectors/github/pullRequests.js";
 import { collectDeployments, collectDeploymentStatuses } from "../collectors/github/deployments.js";
-import { collectBranchProtection } from "../collectors/github/repoMeta.js";
+import { collectBranchProtection, collectContributors } from "../collectors/github/repoMeta.js";
+import { collectCommits } from "../collectors/github/commits.js";
+import { collectReleases } from "../collectors/github/releases.js";
+import { collectIssues } from "../collectors/github/issues.js";
+import { collectManifestFiles } from "../collectors/github/contents.js";
+import type { CollectorResult } from "../domain/collection.js";
 import { classifyError } from "../collectors/github/result.js";
 
 const id = { owner: "o", repo: "r" };
@@ -49,23 +55,41 @@ const DEP = {
   description: null,
 };
 
+const COMMIT = {
+  sha: "abc",
+  commit: { message: "m", committer: { date: "2026-01-01T00:00:00Z" }, author: null },
+};
+const RELEASE = {
+  id: 1,
+  tag_name: "v1",
+  name: "v1",
+  created_at: "2026-01-01T00:00:00Z",
+  published_at: "2026-01-01T00:00:00Z",
+  prerelease: false,
+  draft: false,
+};
+const ISSUE = {
+  number: 1,
+  title: "t",
+  labels: ["bug"],
+  state: "closed",
+  created_at: "2026-01-01T00:00:00Z",
+  closed_at: "2026-01-02T00:00:00Z",
+};
+const CONTRIB = { login: "x", contributions: 3 };
+
 /** Failure modes every collector must report as a value, never as an empty list. */
 const FAILURES = [
   {
     name: "403",
-    res: { status: 403, body: { message: "Forbidden" } },
+    res: { status: 403, body: { message: "no" } },
     kind: "forbidden",
     reasons: ["FORBIDDEN"],
   },
-  {
-    name: "404",
-    res: { status: 404, body: { message: "Not Found" } },
-    kind: "not_found",
-    reasons: [],
-  },
+  { name: "404", res: { status: 404, body: { message: "nf" } }, kind: "not_found", reasons: [] },
   {
     name: "429",
-    res: { status: 429, headers: { "retry-after": "1" }, body: { message: "slow down" } },
+    res: { status: 429, headers: { "retry-after": "1" }, body: { message: "slow" } },
     kind: "rate_limited",
     reasons: ["RATE_LIMITED"],
   },
@@ -78,29 +102,61 @@ const FAILURES = [
   { name: "network", res: { dropConnection: true }, kind: "network", reasons: [] },
 ] as const;
 
-const SOURCES = [
+type Run = (o: Octokit, perPage?: number) => Promise<CollectorResult<unknown[]>>;
+
+/** Every list collector: where it reads, what a good page looks like, and how it paginates. */
+const SOURCES: { source: string; route: string; okBody: unknown; item?: unknown; run: Run }[] = [
   {
     source: "workflowRuns",
     route: "GET /repos/:o/:r/actions/runs",
     okBody: { total_count: 1, workflow_runs: [RUN] },
-    run: (o: Octokit) => collectWorkflowRuns(o, id),
+    run: (o) => collectWorkflowRuns(o, id),
   },
   {
     source: "pullRequests",
     route: "GET /repos/:o/:r/pulls",
     okBody: [PR],
-    run: (o: Octokit) => collectPullRequests(o, id),
+    item: PR,
+    run: (o, n) => collectPullRequests(o, id, n),
   },
   {
     source: "deployments",
     route: "GET /repos/:o/:r/deployments",
     okBody: [DEP],
-    run: (o: Octokit) => collectDeployments(o, id),
+    item: DEP,
+    run: (o, n) => collectDeployments(o, id, n),
   },
-] as const;
+  {
+    source: "commits",
+    route: "GET /repos/:o/:r/commits",
+    okBody: [COMMIT],
+    item: COMMIT,
+    run: (o, n) => collectCommits(o, id, n),
+  },
+  {
+    source: "releases",
+    route: "GET /repos/:o/:r/releases",
+    okBody: [RELEASE],
+    item: RELEASE,
+    run: (o, n) => collectReleases(o, id, n),
+  },
+  {
+    source: "issues",
+    route: "GET /repos/:o/:r/issues",
+    okBody: [ISSUE],
+    item: ISSUE,
+    run: (o, n) => collectIssues(o, id, n),
+  },
+  {
+    source: "contributors",
+    route: "GET /repos/:o/:r/contributors",
+    okBody: [CONTRIB],
+    run: (o) => collectContributors(o, id),
+  },
+];
 
-describe.each(SOURCES)("$source collector", ({ source, route, okBody, run }) => {
-  it("reports a complete source when everything arrived", async () => {
+describe.each(SOURCES)("$source collector", ({ source, route, okBody, item, run }) => {
+  it("is complete when everything arrived", async () => {
     stub = await startGithubStub({ [route]: { body: okBody } });
     const r = await run(client(stub));
     expect(r.data).toHaveLength(1);
@@ -115,10 +171,31 @@ describe.each(SOURCES)("$source collector", ({ source, route, okBody, run }) => 
     expect(r.collection.errorKind).toBe(f.kind);
     expect(r.collection.reasons).toEqual(f.reasons);
   });
+
+  it.runIf(item !== undefined && source !== "contributors")(
+    "is partial and truncated when another page exists",
+    async () => {
+      const s = (stub = await startGithubStub());
+      s.route(route, (req) =>
+        paginate(
+          Array.from({ length: 5 }, () => item),
+          req,
+          s.url,
+        ),
+      );
+      const r = await run(client(s), 2);
+      expect(r.data).toHaveLength(2);
+      expect(r.collection).toMatchObject({
+        state: "partial",
+        truncated: true,
+        reasons: ["TRUNCATED"],
+      });
+    },
+  );
 });
 
-describe("truncation", () => {
-  it("workflow runs: total_count beyond the page is partial", async () => {
+describe("workflow runs truncation", () => {
+  it("total_count beyond the page is partial", async () => {
     stub = await startGithubStub({
       "GET /repos/:o/:r/actions/runs": { body: { total_count: 250, workflow_runs: [RUN] } },
     });
@@ -130,31 +207,6 @@ describe("truncation", () => {
       fetched: 1,
       requested: 250,
     });
-    expect(r.data).toHaveLength(1);
-  });
-
-  it("pull requests: a next page is partial", async () => {
-    const items = Array.from({ length: 5 }, (_, i) => ({ ...PR, number: i + 1 }));
-    stub = await startGithubStub();
-    const s = stub;
-    s.route("GET /repos/:o/:r/pulls", (req) => paginate(items, req, s.url));
-    const r = await collectPullRequests(client(s), id, 2);
-    expect(r.data).toHaveLength(2);
-    expect(r.collection).toMatchObject({
-      state: "partial",
-      truncated: true,
-      reasons: ["TRUNCATED"],
-    });
-  });
-
-  it("deployments: a next page is partial", async () => {
-    const items = Array.from({ length: 5 }, (_, i) => ({ ...DEP, id: i + 1 }));
-    stub = await startGithubStub();
-    const s = stub;
-    s.route("GET /repos/:o/:r/deployments", (req) => paginate(items, req, s.url));
-    const r = await collectDeployments(client(s), id, 3);
-    expect(r.data).toHaveLength(3);
-    expect(r.collection).toMatchObject({ state: "partial", truncated: true });
   });
 });
 
@@ -286,12 +338,71 @@ describe("classifyError", () => {
   });
 });
 
+describe("contributors", () => {
+  it("treats a 204 empty repository as complete with no contributors", async () => {
+    stub = await startGithubStub({ "GET /repos/:o/:r/contributors": { status: 204 } });
+    const r = await collectContributors(client(stub), id);
+    expect(r.data).toEqual([]);
+    expect(r.collection.state).toBe("complete");
+  });
+});
+
+describe("issues", () => {
+  it("drops pull requests from the issues endpoint", async () => {
+    stub = await startGithubStub({
+      "GET /repos/:o/:r/issues": { body: [ISSUE, { ...ISSUE, number: 2, pull_request: {} }] },
+    });
+    const r = await collectIssues(client(stub), id);
+    expect(r.data.map((i) => i.number)).toEqual([1]);
+  });
+});
+
+describe("manifest files", () => {
+  const file = (text: string) => ({ body: { content: Buffer.from(text).toString("base64") } });
+
+  it("treats missing files as normal: complete, with only the found files", async () => {
+    stub = await startGithubStub({
+      "GET /repos/:o/:r/contents/package.json": file('{"name":"x"}'),
+    });
+    const r = await collectManifestFiles(client(stub), id);
+    expect([...r.data.keys()]).toEqual(["package.json"]);
+    expect(r.collection).toMatchObject({ source: "manifests", state: "complete", fetched: 1 });
+  });
+
+  it("is partial when some reads fail for a reason other than absence", async () => {
+    stub = await startGithubStub({
+      "GET /repos/:o/:r/contents/package.json": file("{}"),
+      "GET /repos/:o/:r/contents/go.mod": { status: 403, body: { message: "no" } },
+    });
+    const r = await collectManifestFiles(client(stub), id);
+    expect(r.data.has("package.json")).toBe(true);
+    expect(r.collection).toMatchObject({
+      state: "partial",
+      errorKind: "forbidden",
+      reasons: ["FORBIDDEN"],
+    });
+    expect(r.collection.fetched).toBeLessThan(r.collection.requested ?? 0);
+  });
+
+  it("is unavailable when every read is rate limited", async () => {
+    stub = await startGithubStub({
+      "GET /repos/:o/:r/contents/*": {
+        status: 429,
+        headers: { "retry-after": "1" },
+        body: { message: "slow" },
+      },
+    });
+    const r = await collectManifestFiles(client(stub), id);
+    expect(r.data.size).toBe(0);
+    expect(r.collection).toMatchObject({ state: "unavailable", errorKind: "rate_limited" });
+  });
+});
+
 describe("no silent swallowing", () => {
-  it("collectors under src/collectors/github/ used by R1-02 have no bare catch", async () => {
-    const { readFileSync } = await import("node:fs");
-    for (const f of ["workflowRuns", "pullRequests", "deployments"]) {
-      const src = readFileSync(new URL(`../collectors/github/${f}.ts`, import.meta.url), "utf8");
-      expect(src, f).not.toMatch(/catch\s*\{/);
+  it("no GitHub collector has a bare catch block", () => {
+    const dir = new URL("../collectors/github/", import.meta.url);
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
+      expect(readFileSync(new URL(f, dir), "utf8"), f).not.toMatch(/catch\s*\{/);
     }
   });
 });

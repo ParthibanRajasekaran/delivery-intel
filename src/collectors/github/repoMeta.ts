@@ -6,24 +6,26 @@ import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawContributor, RawBranchProtection } from "../../domain/evidence.js";
 import type { CollectorResult } from "../../domain/collection.js";
-import { classifyError, complete, unavailableAs } from "./result.js";
+import { classifyError, complete, fromPage, unavailable, unavailableAs } from "./result.js";
 
 export async function collectContributors(
   octokit: Octokit,
   id: RepoIdentifier,
-): Promise<RawContributor[]> {
+): Promise<CollectorResult<RawContributor[]>> {
   try {
-    const { data } = await octokit.repos.listContributors({
+    const { data, headers } = await octokit.repos.listContributors({
       owner: id.owner,
       repo: id.repo,
       per_page: 100,
     });
-    return data.map((c) => ({
+    // An empty repository answers 204 with no body: a complete "no contributors".
+    const contributors: RawContributor[] = (Array.isArray(data) ? data : []).map((c) => ({
       login: c.login ?? "unknown",
       contributions: c.contributions,
     }));
-  } catch {
-    return [];
+    return fromPage("contributors", contributors, headers);
+  } catch (err) {
+    return unavailable("contributors", [], err);
   }
 }
 

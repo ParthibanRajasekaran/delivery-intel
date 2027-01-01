@@ -9,9 +9,8 @@ import type { CollectorResult, ErrorKind } from "../../domain/collection.js";
 import {
   classifyError,
   complete,
-  hasNextPage,
+  fromPage,
   partial,
-  truncated,
   unavailable,
   unavailableAs,
 } from "./result.js";
@@ -36,9 +35,7 @@ export async function collectDeployments(
       updated_at: d.updated_at,
       description: d.description ?? null,
     }));
-    return hasNextPage(headers)
-      ? truncated("deployments", deployments, deployments.length)
-      : complete("deployments", deployments, deployments.length);
+    return fromPage("deployments", deployments, headers);
   } catch (err) {
     return unavailable("deployments", [], err);
   }
