@@ -446,25 +446,21 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
     },
     "changeLeadTime": {
       "key": "changeLeadTime",
-      "value": {
-        "commitToDeployMedianHours": null,
-        "prFlowMedianHours": null,
-        "primarySignal": "insufficient"
-      },
+      "value": null,
       "tier": "Unknown",
       "confidence": "unknown",
       "evidenceSources": [],
       "caveats": [
-        "Insufficient PR or deployment history to compute lead time."
+        "Not determined: pull requests could not be fully read (access was denied)."
       ],
-      "isInferred": true,
+      "isInferred": false,
       "coverage": {
         "sampleSize": 0,
         "windowDays": 0
       },
       "assumptions": [],
       "howToImproveAccuracy": [
-        "Ensure PRs are opened and merged (not squashed outside GitHub), or add deployment events."
+        "Use a token that can read this repository's Actions, Deployments and Pull requests."
       ]
     },
     "failedDeploymentRecoveryTime": {
@@ -520,7 +516,7 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
       "confidence": "unknown",
       "evidenceSources": [],
       "caveats": [
-        "No GitHub Actions workflow runs found."
+        "Not determined: workflow runs could not be fully read (access was denied)."
       ],
       "isInferred": false,
       "coverage": {
@@ -529,7 +525,7 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
       },
       "assumptions": [],
       "howToImproveAccuracy": [
-        "Add GitHub Actions CI workflows to enable pipeline failure rate tracking."
+        "Use a token that can read this repository's Actions, Deployments and Pull requests."
       ]
     },
     "deploymentReworkRate": {
@@ -547,7 +543,8 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
       ],
       "caveats": [
         "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
-        "This metric is marked as inferred — it is not authoritative without explicit rework tracking."
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking.",
+        "Partial data: pull requests could not be fully read (access was denied)."
       ],
       "isInferred": true,
       "coverage": {
@@ -560,7 +557,8 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
       ],
       "howToImproveAccuracy": [
         "Label all rollback and hotfix PRs explicitly with 'rollback', 'hotfix', or 'revert' labels.",
-        "Track rework deployments with a dedicated GitHub Deployment environment (e.g. 'rollback-production')."
+        "Track rework deployments with a dedicated GitHub Deployment environment (e.g. 'rollback-production').",
+        "Use a token that can read this repository's Actions, Deployments and Pull requests."
       ]
     }
   },
@@ -583,7 +581,7 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
           "rawScore": 50,
           "weight": 0.25,
           "effectiveWeight": 0.075,
-          "explanation": "N/Ah median — Unknown tier"
+          "explanation": "Insufficient data"
         },
         {
           "name": "Failed Deployment Recovery Time",
@@ -651,7 +649,7 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
     "flowHealth": "pass",
     "stabilityHealth": "warn",
     "operationalMaturity": "warn",
-    "inferredMetricCount": 1,
+    "inferredMetricCount": 0,
     "totalMetricCount": 5
   },
   "fixPacks": [
@@ -733,7 +731,7 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
 
 | Gate | Status | Evidence Grade |
 |------|--------|----------------|
-| Security Hygiene | 🟢 | D (4/5 direct) |
+| Security Hygiene | 🟢 | D (5/5 direct) |
 | Flow Health | 🟢 | |
 | Stability | 🟡 | |
 | Operational Maturity | 🟡 | |
@@ -807,11 +805,11 @@ METRICS  (source · sample · confidence)
 ──────────────────────────────────────────────────────────────
   ● Deploy Frequency       3.3/wk   [high] GitHub Deployment Statuses (production, success)
   ○ Change Lead Time       —        [?]    
-      ⚑ Insufficient PR or deployment history to compute lead time.
+      ⚑ Not determined: pull requests could not be fully read (access was denied).
   ● Recovery Time          48h      [high] GitHub Deployment Statuses (production, failure→success transitions)
   ● Change Fail Rate       10%      [high] GitHub Deployment Statuses (production, terminal state)
   ○ Pipeline Failures      —        [?]    
-      ⚑ No GitHub Actions workflow runs found.
+      ⚑ Not determined: workflow runs could not be fully read (access was denied).
 
 SIGNAL QUALITY
 ──────────────────────────────────────────────────────────────
@@ -843,7 +841,7 @@ FORENSIC SIGNALS  (1 detected)
 
 SCORECARD
 ──────────────────────────────────────────────────────────────
-  [D] Evidence quality grade  (1/5 metrics inferred)
+  [D] Evidence quality grade  (0/5 metrics inferred)
   ✓ Security Hygiene     ✓ Flow Health
   ▲ Stability Health     ▲ Operational Maturity
   Delivery confidence: medium   Delivery score: 64/100
@@ -1994,18 +1992,22 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
         "signalType": "deployment_statuses"
       },
       "tier": "Elite",
-      "confidence": "high",
+      "confidence": "medium",
       "evidenceSources": [
         "GitHub Deployment Statuses (production, success)"
       ],
-      "caveats": [],
+      "caveats": [
+        "Partial data: deployments could not be fully read (access was denied, 13 of 100 read)."
+      ],
       "isInferred": false,
       "coverage": {
         "sampleSize": 12,
         "windowDays": 10
       },
       "assumptions": [],
-      "howToImproveAccuracy": []
+      "howToImproveAccuracy": [
+        "Use a token that can read this repository's Actions, Deployments and Pull requests."
+      ]
     },
     "changeLeadTime": {
       "key": "changeLeadTime",
@@ -2040,21 +2042,21 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
       "key": "failedDeploymentRecoveryTime",
       "value": null,
       "tier": "Unknown",
-      "confidence": "low",
+      "confidence": "unknown",
       "evidenceSources": [
         "GitHub Deployment Statuses (production)"
       ],
       "caveats": [
-        "Only one recovery event found — insufficient for a reliable median."
+        "Not determined: deployments could not be fully read (access was denied, 13 of 100 read)."
       ],
       "isInferred": false,
       "coverage": {
-        "sampleSize": 1,
+        "sampleSize": 0,
         "windowDays": 30
       },
       "assumptions": [],
       "howToImproveAccuracy": [
-        "More production deployment failures (and subsequent recoveries) are needed to compute a reliable median."
+        "Use a token that can read this repository's Actions, Deployments and Pull requests."
       ]
     },
     "changeFailRate": {
@@ -2065,11 +2067,13 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
         "totalDeployments": 13
       },
       "tier": "High",
-      "confidence": "high",
+      "confidence": "medium",
       "evidenceSources": [
         "GitHub Deployment Statuses (production, terminal state)"
       ],
-      "caveats": [],
+      "caveats": [
+        "Partial data: deployments could not be fully read (access was denied, 13 of 100 read)."
+      ],
       "isInferred": false,
       "coverage": {
         "sampleSize": 13,
@@ -2078,7 +2082,9 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
       "assumptions": [
         "Each deployment's terminal state (success/failure/error) is used. Rollback events are not separately tracked."
       ],
-      "howToImproveAccuracy": []
+      "howToImproveAccuracy": [
+        "Use a token that can read this repository's Actions, Deployments and Pull requests."
+      ]
     },
     "pipelineFailureRate": {
       "key": "pipelineFailureRate",
@@ -2121,7 +2127,8 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
       ],
       "caveats": [
         "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
-        "This metric is marked as inferred — it is not authoritative without explicit rework tracking."
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking.",
+        "Partial data: deployments could not be fully read (access was denied, 13 of 100 read)."
       ],
       "isInferred": true,
       "coverage": {
@@ -2134,7 +2141,8 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
       ],
       "howToImproveAccuracy": [
         "Label all rollback and hotfix PRs explicitly with 'rollback', 'hotfix', or 'revert' labels.",
-        "Track rework deployments with a dedicated GitHub Deployment environment (e.g. 'rollback-production')."
+        "Track rework deployments with a dedicated GitHub Deployment environment (e.g. 'rollback-production').",
+        "Use a token that can read this repository's Actions, Deployments and Pull requests."
       ]
     }
   },
@@ -2149,7 +2157,7 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
           "name": "Deployment Frequency",
           "rawScore": 100,
           "weight": 0.25,
-          "effectiveWeight": 0.25,
+          "effectiveWeight": 0.2,
           "explanation": "8.4 deploys/week — Elite tier"
         },
         {
@@ -2163,14 +2171,14 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
           "name": "Failed Deployment Recovery Time",
           "rawScore": 50,
           "weight": 0.2,
-          "effectiveWeight": 0.1,
+          "effectiveWeight": 0.06,
           "explanation": "Insufficient data"
         },
         {
           "name": "Change Fail Rate",
           "rawScore": 75,
           "weight": 0.15,
-          "effectiveWeight": 0.15,
+          "effectiveWeight": 0.12,
           "explanation": "7.7% of deployments failed"
         },
         {
@@ -2219,7 +2227,7 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
     "grade": "C+",
     "deliveryScore": 79,
     "deliveryConfidence": "medium",
-    "evidenceQuality": "B",
+    "evidenceQuality": "C",
     "securityHygiene": "pass",
     "flowHealth": "pass",
     "stabilityHealth": "pass",
@@ -2305,7 +2313,7 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
 
 | Gate | Status | Evidence Grade |
 |------|--------|----------------|
-| Security Hygiene | 🟢 | B (4/5 direct) |
+| Security Hygiene | 🟢 | C (4/5 direct) |
 | Flow Health | 🟢 | |
 | Stability | 🟢 | |
 | Operational Maturity | 🟢 | |
@@ -2315,10 +2323,10 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
 
 | Metric | Value | Tier | Confidence | Source |
 |--------|-------|------|------------|--------|
-| Deployment Frequency | 8.4/wk | 🟢 Elite | ✅ High | GitHub Deployment Statuses (production, success) |
+| Deployment Frequency | 8.4/wk | 🟢 Elite | ⚠️ Medium | GitHub Deployment Statuses (production, success) |
 | Change Lead Time | 20h | 🟢 Elite | 🔴 Low | GitHub Pull Requests (open→merge time) |
-| Recovery Time | — | ⚪ Unknown | 🔴 Low | GitHub Deployment Statuses (production) |
-| Change Fail Rate | 7.7% | 🟢 High | ✅ High | GitHub Deployment Statuses (production, terminal state) |
+| Recovery Time | — | ⚪ Unknown | ❓ Unknown | GitHub Deployment Statuses (production) |
+| Change Fail Rate | 7.7% | 🟢 High | ⚠️ Medium | GitHub Deployment Statuses (production, terminal state) |
 | Pipeline Failure Rate | 16.3% | 🟡 Medium | ✅ High | GitHub Actions Workflow Runs |
 
 ✅ **No vulnerabilities found** in scanned manifests (none)
@@ -2359,13 +2367,15 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
 
 METRICS  (source · sample · confidence)
 ──────────────────────────────────────────────────────────────
-  ◆ Deploy Frequency       8.4/wk   [high] GitHub Deployment Statuses (production, success)
+  ◆ Deploy Frequency       8.4/wk   [med]  GitHub Deployment Statuses (production, success)
+      ⚑ Partial data: deployments could not be fully read (access was denied, 13 of 100 read).
   ◆ Change Lead Time       20h      [low]  GitHub Pull Requests (open→merge time)
       ⚑ No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.
       ⚑ DORA defines lead time as commit→production deploy, which may differ from PR flow time.
-  ○ Recovery Time          —        [low]  GitHub Deployment Statuses (production)
-      ⚑ Only one recovery event found — insufficient for a reliable median.
-  ● Change Fail Rate       7.7%     [high] GitHub Deployment Statuses (production, terminal state)
+  ○ Recovery Time          —        [?]    GitHub Deployment Statuses (production)
+      ⚑ Not determined: deployments could not be fully read (access was denied, 13 of 100 read).
+  ● Change Fail Rate       7.7%     [med]  GitHub Deployment Statuses (production, terminal state)
+      ⚑ Partial data: deployments could not be fully read (access was denied, 13 of 100 read).
   ● Pipeline Failures      16.3%    [high] GitHub Actions Workflow Runs
       ⚑ Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.
       ⚑ DORA's Change Fail Rate requires production deployment data and is computed separately.
@@ -2410,7 +2420,7 @@ FORENSIC SIGNALS  (4 detected)
 
 SCORECARD
 ──────────────────────────────────────────────────────────────
-  [B] Evidence quality grade  (1/5 metrics inferred)
+  [C] Evidence quality grade  (1/5 metrics inferred)
   ✓ Security Hygiene     ✓ Flow Health
   ✓ Stability Health     ✓ Operational Maturity
   Delivery confidence: medium   Delivery score: 79/100

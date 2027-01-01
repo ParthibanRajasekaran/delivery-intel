@@ -148,3 +148,22 @@ export function partial<T>(
     },
   };
 }
+
+const SEVERITY = { complete: 0, partial: 1, unavailable: 2 } as const;
+
+/** Combine two collections of the same source: the result is as bad as the worse one. */
+export function mergeCollections(a: SourceCollection, b: SourceCollection): SourceCollection {
+  const worse = SEVERITY[b.state] > SEVERITY[a.state] ? b : a;
+  const other = worse === a ? b : a;
+  const merged: SourceCollection = {
+    ...worse,
+    reasons: [...new Set([...a.reasons, ...b.reasons])],
+  };
+  if (!merged.errorKind && other.errorKind) {
+    merged.errorKind = other.errorKind;
+  }
+  if (a.truncated || b.truncated) {
+    merged.truncated = true;
+  }
+  return merged;
+}
