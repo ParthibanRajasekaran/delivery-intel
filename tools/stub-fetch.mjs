@@ -8,8 +8,15 @@ const target = new URL(stub);
 const hosts = new Set(["api.github.com", "api.osv.dev"]);
 const realFetch = globalThis.fetch;
 
+function requestUrl(input) {
+  if (typeof input === "string") {
+    return input;
+  }
+  return input instanceof URL ? input.href : input.url;
+}
+
 globalThis.fetch = (input, init) => {
-  const raw = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const raw = requestUrl(input);
   const url = new URL(raw);
   if (hosts.has(url.hostname)) {
     url.protocol = target.protocol;

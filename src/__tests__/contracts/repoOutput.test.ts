@@ -73,6 +73,7 @@ describe("no per-person data in repo output", () => {
         terminal: renderVerdict(result, policy),
         "pr-comment": renderPRComment(result, policy),
       };
+      expect(() => JSON.parse(surfaces.json)).not.toThrow();
       for (const name of COVERED_SURFACES) {
         const text = surfaces[name];
         const tag = `${scenario.id}/${name}`;

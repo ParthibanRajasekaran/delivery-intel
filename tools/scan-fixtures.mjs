@@ -10,7 +10,7 @@ const SKIP = new Set(["node_modules", ".git", ".next", "dist", "coverage"]);
 const CHECKS = [
   {
     id: "token",
-    re: /\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/,
+    re: /\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,})\b/,
     why: "looks like a GitHub token",
   },
   {

@@ -157,9 +157,8 @@ function main() {
   if (failures.length) {
     process.exit(1);
   }
-  console.log(
-    `coverage-ratchet: ok ${METRICS.map((m) => `${m} ${summary.total[m].pct}%`).join(", ")}`,
-  );
+  const shown = METRICS.map((m) => `${m} ${summary.total[m].pct}%`).join(", ");
+  console.log(`coverage-ratchet: ok ${shown}`);
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {

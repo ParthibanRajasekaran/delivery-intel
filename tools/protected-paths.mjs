@@ -102,8 +102,10 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
-  main().catch((e) => {
+  try {
+    await main();
+  } catch (e) {
     console.error(`::error::protected-paths failed to run: ${e.message}`);
     process.exit(1);
-  });
+  }
 }

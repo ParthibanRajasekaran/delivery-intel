@@ -24,7 +24,7 @@ net.Socket.prototype.connect = function (...args) {
 const origLookup = dns.lookup;
 dns.lookup = function (hostname, ...rest) {
   if (!LOOPBACK.has(hostname)) {
-    const cb = rest[rest.length - 1];
+    const cb = rest.at(-1);
     if (typeof cb === "function") return process.nextTick(cb, blocked(hostname));
   }
   return origLookup.call(this, hostname, ...rest);

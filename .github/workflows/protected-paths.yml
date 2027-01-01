@@ -1,9 +1,10 @@
 # ============================================================================
 # Protected paths
 # ============================================================================
-# Runs from the base branch (pull_request_target) and never checks out PR
-# code, so a pull request cannot weaken its own gate. It decides from the PR
-# file list and labels. Only maintainers can apply labels.
+# Runs from the base branch (pull_request_target). It checks out nothing from
+# the pull request and not even the repository: it downloads the two policy
+# files from the default branch through the API and runs them. It decides from
+# the PR file list and labels, which only maintainers can change.
 # ============================================================================
 
 name: Protected paths
@@ -27,17 +28,19 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          # The default branch, never a ref from the pull request.
-          ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: 20
-
       - name: Evaluate protected paths
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/protected-paths.mjs
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/protected-paths"
+          mkdir -p "$dir"
+          for f in protected-paths.mjs protected-paths.json; do
+            curl --fail --silent --show-error --location \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github.raw+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/tools/$f?ref=$DEFAULT_BRANCH" \
+              -o "$dir/$f"
+          done
+          node "$dir/protected-paths.mjs"
