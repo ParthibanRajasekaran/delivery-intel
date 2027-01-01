@@ -59,7 +59,8 @@
     "test:jittest": "vitest run src/__tests__/jittest --reporter=verbose",
     "jittest": "tsx src/jittest/cli.ts",
     "jittest:ci": "tsx src/jittest/cli.ts",
-    "validate": "npm run lint && npm run typecheck && npm run test",
+    "arch": "depcruise src --config .dependency-cruiser.cjs",
+    "validate": "npm run lint && npm run arch && npm run typecheck && npm run test",
     "prepare": "husky",
     "prepack": "npm run build:cli",
     "test:package": "node tools/package-smoke.mjs"
@@ -102,6 +103,7 @@
     "@vitejs/plugin-react": "^5.1.4",
     "@vitest/coverage-v8": "^4.0.18",
     "autoprefixer": "^10.4.24",
+    "dependency-cruiser": "^18.9.1",
     "eslint": "^10.0.0",
     "eslint-config-next": "^16.1.6",
     "eslint-config-prettier": "^10.1.8",

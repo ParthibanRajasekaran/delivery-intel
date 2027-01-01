@@ -29,6 +29,14 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["node_modules/", ".next/", "dist/", "bin/", "*.config.js", "*.config.mjs"],
+    ignores: [
+      "node_modules/",
+      ".next/",
+      "dist/",
+      "bin/",
+      "*.config.js",
+      "*.config.mjs",
+      ".dependency-cruiser.cjs",
+    ],
   },
 );

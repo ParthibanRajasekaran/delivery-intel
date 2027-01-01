@@ -58,6 +58,25 @@ jobs:
       - run: npm ci --legacy-peer-deps
       - run: npm run typecheck
 
+  # ── Architecture boundaries ───────────────────────────────────────────────
+  arch:
+    name: Architecture
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci --legacy-peer-deps
+      - run: npm run arch
+
   # ── Unit Tests ────────────────────────────────────────────────────────────
   test:
     name: Test
@@ -171,7 +190,7 @@ jobs:
   contribution-gate:
     name: Contribution gate
     if: always()
-    needs: [lint, typecheck, test, build, package, audit, format]
+    needs: [lint, typecheck, arch, test, build, package, audit, format]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
