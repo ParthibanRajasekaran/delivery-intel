@@ -25,3 +25,14 @@
 - [ ] I've added tests that cover my changes
 - [ ] All new and existing tests pass (`npm run test`)
 - [ ] I've updated documentation if needed
+
+## AI assistance
+
+- [ ] No AI tool was used, or I have read and run everything it produced
+- Tool used (if any):
+- What I verified myself:
+
+## Protected files and behaviour changes
+
+- [ ] This PR does not change CI, lint, architecture, contract, `tools/` or agent-rule files, or I explained why above
+- [ ] This PR does not change a snapshot, or I added a row to `docs/behaviour-changes.md`
