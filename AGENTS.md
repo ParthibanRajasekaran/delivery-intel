@@ -7,7 +7,7 @@ This file applies to every contributor, human or agent (Codex, Copilot, Claude C
 Run all of these. CI runs the same commands.
 
 ```bash
-npm run lint && npm run typecheck && npm run arch && npm run scan:fixtures && npm run format:check && npm test
+npm run lint && npm run typecheck && npm run arch && npm run scan:fixtures && npm run scan:secrets && npm run format:check && npm test
 npm run build:cli && npm run test:package
 ```
 
