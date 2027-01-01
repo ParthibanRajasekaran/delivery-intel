@@ -1,0 +1,19 @@
+# Temporary diagnostic for a startup failure. Removed in the next change.
+name: PP dbg A minimal
+
+on:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  probe:
+    name: PP dbg A minimal
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Echo
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: echo "pull_request_target probe a ran for PR $PR"
