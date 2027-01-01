@@ -34,3 +34,12 @@ coverage/
 # local scripts & test artefacts
 scripts/
 jittest-report.json
+
+# agent-local state and credentials: never commit
+.claude/settings.local.json
+.mcp.json
+.cursor/mcp.json
+*.jsonl
+.env
+.env.*
+!.env.example

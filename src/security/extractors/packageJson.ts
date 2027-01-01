@@ -1,4 +1,4 @@
-import type { DependencyExtractor } from "./index.js";
+import type { DependencyExtractor } from "./types.js";
 import { parsePackageJson } from "../../shared/parsers.js";
 
 export const packageJsonExtractor: DependencyExtractor = {

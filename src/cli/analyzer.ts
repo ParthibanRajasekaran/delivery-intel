@@ -6,6 +6,8 @@
 // ============================================================================
 
 import type { Octokit } from "@octokit/rest";
+import type { DependencyVulnerability } from "../domain/vulnerability.js";
+import type { Suggestion } from "../domain/suggestion.js";
 import { differenceInHours, differenceInCalendarWeeks, parseISO } from "date-fns";
 import {
   type ParsedDependency,
@@ -47,23 +49,8 @@ export interface DORAMetrics {
   };
 }
 
-export interface DependencyVulnerability {
-  packageName: string;
-  currentVersion: string;
-  vulnId: string;
-  summary: string;
-  severity: string;
-  aliases: string[];
-  fixedVersion: string | null;
-}
-
-export interface Suggestion {
-  category: "performance" | "reliability" | "security";
-  severity: "high" | "medium" | "low";
-  title: string;
-  description: string;
-  actionItems: string[];
-}
+export type { DependencyVulnerability } from "../domain/vulnerability.js";
+export type { Suggestion } from "../domain/suggestion.js";
 
 export interface TrendWindow {
   deploymentsPerWeek: number;

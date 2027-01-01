@@ -1,4 +1,4 @@
-import type { DependencyExtractor } from "./index.js";
+import type { DependencyExtractor } from "./types.js";
 import type { ParsedDependency } from "../../shared/parsers.js";
 
 /** Parse pnpm-lock.yaml for package names and resolved versions. */

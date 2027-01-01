@@ -17,7 +17,7 @@ import {
 import type { RawContributor, RawBranchProtection } from "../domain/evidence.js";
 import type { MetricSuite } from "../domain/metrics.js";
 import type { ForensicSignal } from "../domain/forensics.js";
-import type { DependencyVulnerability } from "../types/index.js";
+import type { DependencyVulnerability } from "../domain/vulnerability.js";
 import { differenceInHours } from "../metrics/shared.js";
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-import type { DependencyExtractor } from "./index.js";
+import type { DependencyExtractor } from "./types.js";
 import { parseGoMod } from "../../shared/parsers.js";
 
 export const goModExtractor: DependencyExtractor = {

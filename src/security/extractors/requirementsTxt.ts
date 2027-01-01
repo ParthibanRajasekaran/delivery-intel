@@ -1,4 +1,4 @@
-import type { DependencyExtractor } from "./index.js";
+import type { DependencyExtractor } from "./types.js";
 import { parseRequirementsTxt } from "../../shared/parsers.js";
 
 export const requirementsTxtExtractor: DependencyExtractor = {
