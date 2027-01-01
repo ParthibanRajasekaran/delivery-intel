@@ -1,0 +1,2848 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`v2 baseline at v1.8.6 > empty-repo > records result, policy, PR comment and verdict (repository exists but has no commits, PRs, runs or deployments) > json 1`] = `
+"{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "fixture-org",
+    "repo": "empty-repo"
+  },
+  "fetchedAt": "2026-12-28T00:00:00.000Z",
+  "repoProfile": {
+    "hasDeploymentsApiData": false,
+    "hasDeploymentStatuses": false,
+    "hasProductionDeployments": false,
+    "hasActionsRuns": false,
+    "hasMergedPrHistory": false,
+    "hasCommitHistory": false,
+    "hasDependencyManifest": false,
+    "hasSufficientHistory": false,
+    "productionSignalStrength": "none"
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 0,
+        "signalType": "insufficient"
+      },
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Insufficient deployment or PR history to compute deployment frequency."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Add GitHub deployment events or ensure PRs are merged to the default branch."
+      ]
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": null,
+        "primarySignal": "insufficient"
+      },
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Insufficient PR or deployment history to compute lead time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Ensure PRs are opened and merged (not squashed outside GitHub), or add deployment events."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "No production deployment status data found. Cannot compute Failed Deployment Recovery Time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with failure/success status updates from your CI/CD pipeline."
+      ]
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Cannot compute Change Fail Rate without production deployment status data.",
+        "Connect GitHub Deployments with explicit success/failure statuses to enable this metric."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with success/failure status from your CI/CD pipeline."
+      ]
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "No GitHub Actions workflow runs found."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Add GitHub Actions CI workflows to enable pipeline failure rate tracking."
+      ]
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Insufficient data to compute deployment rework rate."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Ensure PRs are created and merged via GitHub, or add GitHub Deployment events."
+      ]
+    }
+  },
+  "vulnerabilities": [],
+  "scannedManifests": [],
+  "scores": {
+    "delivery": {
+      "score": 50,
+      "confidence": "unknown",
+      "components": [
+        {
+          "name": "Deployment Frequency",
+          "rawScore": 50,
+          "weight": 0.25,
+          "effectiveWeight": 0.075,
+          "explanation": "0 deploys/week — Unknown tier"
+        },
+        {
+          "name": "Change Lead Time",
+          "rawScore": 50,
+          "weight": 0.25,
+          "effectiveWeight": 0.075,
+          "explanation": "N/Ah median — Unknown tier"
+        },
+        {
+          "name": "Failed Deployment Recovery Time",
+          "rawScore": 50,
+          "weight": 0.2,
+          "effectiveWeight": 0.06,
+          "explanation": "Insufficient data"
+        },
+        {
+          "name": "Change Fail Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.045,
+          "explanation": "Insufficient data"
+        },
+        {
+          "name": "Pipeline Failure Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.045,
+          "explanation": "Insufficient data"
+        }
+      ],
+      "caveats": []
+    }
+  },
+  "recommendations": [
+    {
+      "category": "performance",
+      "severity": "medium",
+      "title": "Low Deployment Frequency",
+      "description": "0.0 deploys/week. Elite teams deploy multiple times per day.",
+      "actionItems": [
+        "Implement continuous deployment from your default branch.",
+        "Use feature flags to safely ship incomplete features.",
+        "Reduce batch size — smaller changes are safer and easier to deploy."
+      ]
+    },
+    {
+      "category": "security",
+      "severity": "low",
+      "title": "No Known Vulnerabilities",
+      "description": "OSV.dev found no known issues in scanned manifests.",
+      "actionItems": [
+        "Enable Dependabot or Renovate for automated dependency updates.",
+        "Schedule periodic scans as dependency vulnerability databases update daily."
+      ]
+    }
+  ],
+  "dailyDeployments": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "scorecard": {
+    "grade": "F",
+    "deliveryScore": 50,
+    "deliveryConfidence": "unknown",
+    "evidenceQuality": "D",
+    "securityHygiene": "pass",
+    "flowHealth": "pass",
+    "stabilityHealth": "warn",
+    "operationalMaturity": "fail",
+    "inferredMetricCount": 4,
+    "totalMetricCount": 5
+  },
+  "fixPacks": [
+    {
+      "id": "missing-deployment-tracking",
+      "finding": "Deployment frequency is approximated from merged PRs — no GitHub deployment events found.",
+      "whyItMatters": "Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements. This inflates confidence in the output and makes trend detection unreliable. Deployment events cost minutes to add.",
+      "confidence": "high",
+      "impactArea": "trustworthiness",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/deploy-with-tracking.yml",
+          "description": "Add to your deploy workflow to emit GitHub deployment events. Enables direct measurement of frequency, lead time, CFR, and recovery time.",
+          "content": "# Add to your existing deploy workflow to emit GitHub deployment events.\\n# This enables delivery-intel to measure deployment frequency and recovery\\n# time directly from the GitHub Deployments API instead of approximating\\n# from merged PRs.\\n#\\n# See: https://docs.github.com/en/rest/deployments/deployments\\n\\nname: Deploy with tracking\\n\\non:\\n  push:\\n    branches: [main]\\n\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - uses: actions/checkout@v4\\n\\n      # 1. Create a deployment record\\n      - name: Create GitHub Deployment\\n        id: deployment\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            const d = await github.rest.repos.createDeployment({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              ref: context.sha,\\n              environment: 'production',\\n              auto_merge: false,\\n              required_contexts: [],\\n              description: 'Triggered by push to main',\\n            });\\n            return d.data.id;\\n          result-encoding: string\\n\\n      # 2. Your actual deploy step goes here\\n      - name: Deploy\\n        run: echo \\"Run your deploy command here\\"\\n\\n      # 3. Mark deployment as successful\\n      - name: Mark Deployment Success\\n        if: success()\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: \${{ steps.deployment.outputs.result }},\\n              state: 'success',\\n              environment: 'production',\\n              description: 'Deploy succeeded',\\n            });\\n\\n      # 4. Mark deployment as failed on error\\n      - name: Mark Deployment Failure\\n        if: failure()\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: \${{ steps.deployment.outputs.result }},\\n              state: 'failure',\\n              environment: 'production',\\n              description: 'Deploy failed',\\n            });\\n"
+        }
+      ],
+      "trustGain": 12,
+      "rationale": "Moves all DORA metrics from inferred to measured, raising confidence across every trust dimension"
+    }
+  ],
+  "forensics": [],
+  "verdict": {
+    "category": "unknown",
+    "headline": "Insufficient evidence — needs better signal",
+    "narrative": "Insufficient evidence to confidently assess this repo. Most metrics were inferred from proxy signals. To get an accurate reading, emit deployment events from CI/CD and use the GitHub Deployments API.",
+    "strengths": [
+      "No forensic anomalies detected — delivery patterns are healthy"
+    ],
+    "risks": [
+      "Low deployment frequency — code changes batch up, increasing blast radius",
+      "High change failure rate — production deployments frequently need recovery",
+      "Slow incident recovery — failures take too long to resolve"
+    ],
+    "firstFix": "Add pre-deployment health checks and staging validation"
+  },
+  "policy": {
+    "violations": [],
+    "shouldBlock": false,
+    "hasWarnings": false
+  }
+}"
+`;
+
+exports[`v2 baseline at v1.8.6 > empty-repo > records result, policy, PR comment and verdict (repository exists but has no commits, PRs, runs or deployments) > pr-comment 1`] = `
+"## 🚀 Delivery Health — \`fixture-org/empty-repo\`
+
+> ✅ **No block.** Delivery health is stable.
+
+| | Value | |
+|---|---|---|
+| **Grade** | **F** | 50/100 |
+| **Confidence** | ❓ Unknown | |
+| **Trend** | — | vs. prior 30 days |
+
+### 📋 Scorecard Gates
+
+| Gate | Status | Evidence Grade |
+|------|--------|----------------|
+| Security Hygiene | 🟢 | D (1/5 direct) |
+| Flow Health | 🟢 | |
+| Stability | 🟡 | |
+| Operational Maturity | 🔴 | |
+
+<details>
+<summary>📊 Metric Details</summary>
+
+| Metric | Value | Tier | Confidence | Source |
+|--------|-------|------|------------|--------|
+| Deployment Frequency | 0.0/wk | ⚪ Unknown | ❓ Unknown |  |
+| Change Lead Time | — | ⚪ Unknown | ❓ Unknown |  |
+| Recovery Time | — | ⚪ Unknown | ❓ Unknown |  |
+| Change Fail Rate | — | ⚪ Unknown | ❓ Unknown |  |
+| Pipeline Failure Rate | — | ⚪ Unknown | ❓ Unknown |  |
+
+✅ **No vulnerabilities found** in scanned manifests (none)
+
+</details>
+
+### 🛠 Fix Packs (auto-generated artifacts)
+
+**Deployment frequency is approximated from merged PRs — no GitHub deployment events found.** · Effort: low · Impact: trustworthiness
+→ Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements. This inflates confidence in the output and makes trend detection unreliable. Deployment events cost minutes to add.
+→ Artifacts: \`.github/workflows/deploy-with-tracking.yml\`
+
+---
+*delivery-intel · [docs](https://github.com/ParthibanRajasekaran/delivery-intel) · fetched Mon, 28 Dec 2026 00:00:00 GMT*"
+`;
+
+exports[`v2 baseline at v1.8.6 > empty-repo > records result, policy, PR comment and verdict (repository exists but has no commits, PRs, runs or deployments) > requests 1`] = `
+{
+  "github": {
+    "actions.listWorkflowRunsForRepo": 1,
+    "issues.listForRepo": 1,
+    "pulls.list": 1,
+    "repos.getBranchProtection": 1,
+    "repos.getContent": 11,
+    "repos.listCommits": 1,
+    "repos.listContributors": 1,
+    "repos.listDeployments": 1,
+    "repos.listReleases": 1,
+  },
+  "osv": 0,
+}
+`;
+
+exports[`v2 baseline at v1.8.6 > empty-repo > records result, policy, PR comment and verdict (repository exists but has no commits, PRs, runs or deployments) > verdict 1`] = `
+"┌──────────────────────────────────────────────────────────────┐
+│   fixture-org/empty-repo                                     │
+│   Grade F   Score 50/100   Confidence unknown                │
+└──────────────────────────────────────────────────────────────┘
+
+✓   NO POLICY VIOLATIONS
+──────────────────────────────────────────────────────────────
+  ✓ All delivery health policies are passing.
+
+METRICS  (source · sample · confidence)
+──────────────────────────────────────────────────────────────
+  ○ Deploy Frequency       0.0/wk   [?]    
+      ⚑ Insufficient deployment or PR history to compute deployment frequency.
+  ○ Change Lead Time       —        [?]    
+      ⚑ Insufficient PR or deployment history to compute lead time.
+  ○ Recovery Time          —        [?]    
+      ⚑ No production deployment status data found. Cannot compute Failed Deployment Recovery Time.
+  ○ Change Fail Rate       —        [?]    
+      ⚑ Cannot compute Change Fail Rate without production deployment status data.
+      ⚑ Connect GitHub Deployments with explicit success/failure statuses to enable this metric.
+  ○ Pipeline Failures      —        [?]    
+      ⚑ No GitHub Actions workflow runs found.
+
+SIGNAL QUALITY
+──────────────────────────────────────────────────────────────
+  ◈ Production signal strength: none
+  · No Deployments API data — using Actions runs as proxy
+  · No merged PR history found in lookback window
+
+SECURITY
+──────────────────────────────────────────────────────────────
+  ✓ No known vulnerabilities found in scanned manifests
+
+VERDICT
+──────────────────────────────────────────────────────────────
+  ◈ Insufficient evidence — needs better signal
+     Insufficient evidence to confidently assess this repo. Most metrics were inferred from proxy signals. To get an accurate reading, emit deployment events from CI/CD and use the GitHub Deployments API.
+
+     Strengths:
+       + No forensic anomalies detected — delivery patterns are healthy
+     Risks:
+       − Low deployment frequency — code changes batch up, increasing blast radius
+       − High change failure rate — production deployments frequently need recovery
+       − Slow incident recovery — failures take too long to resolve
+     First fix: Add pre-deployment health checks and staging validation
+
+SCORECARD
+──────────────────────────────────────────────────────────────
+  [D] Evidence quality grade  (4/5 metrics inferred)
+  ✓ Security Hygiene     ✓ Flow Health
+  ▲ Stability Health     ✖ Operational Maturity
+  Delivery confidence: unknown   Delivery score: 50/100
+
+FIX PACKS  (1 available)
+──────────────────────────────────────────────────────────────
+  1. Deployment frequency is approximated from merged PRs — no GitHub deployment events found.
+     Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements.
+     Effort: low   Impact: trustworthiness
+     Artifacts: .github/workflows/deploy-with-tracking.yml
+
+  Fetched at <time>  ·  Schema v2
+  npx delivery-intel fixture-org/empty-repo --json  for full evidence
+"
+`;
+
+exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comment and verdict (PR and workflow-run endpoints both return HTTP 403 (today indistinguishable from no data)) > json 1`] = `
+"{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "fixture-org",
+    "repo": "endpoints-403"
+  },
+  "fetchedAt": "2026-12-28T00:00:00.000Z",
+  "repoProfile": {
+    "hasDeploymentsApiData": true,
+    "hasDeploymentStatuses": true,
+    "hasProductionDeployments": true,
+    "hasActionsRuns": false,
+    "hasMergedPrHistory": false,
+    "hasCommitHistory": true,
+    "hasDependencyManifest": false,
+    "hasSufficientHistory": true,
+    "productionSignalStrength": "high"
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 3.32,
+        "signalType": "deployment_statuses"
+      },
+      "tier": "High",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, success)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 18,
+        "windowDays": 38
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": []
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": null,
+        "primarySignal": "insufficient"
+      },
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Insufficient PR or deployment history to compute lead time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Ensure PRs are opened and merged (not squashed outside GitHub), or add deployment events."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": {
+        "medianHours": 48,
+        "p75Hours": 48,
+        "sampleSize": 2
+      },
+      "tier": "Medium",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, failure→success transitions)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 2,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Recovery is measured from the failed deployment status to the next successful deployment in the same production environment."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": {
+        "percentage": 10,
+        "reworkCount": 2,
+        "totalDeployments": 20
+      },
+      "tier": "High",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, terminal state)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 20,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Each deployment's terminal state (success/failure/error) is used. Rollback events are not separately tracked."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "No GitHub Actions workflow runs found."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Add GitHub Actions CI workflows to enable pipeline failure rate tracking."
+      ]
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 20
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Deployments API (production)",
+        "GitHub Pull Requests (title/label heuristics)"
+      ],
+      "caveats": [
+        "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 20,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Deployments linked to PRs with rollback/hotfix labels or branch names containing those signals are counted as rework.",
+        "Deployments without a linked PR are checked by ref name only."
+      ],
+      "howToImproveAccuracy": [
+        "Label all rollback and hotfix PRs explicitly with 'rollback', 'hotfix', or 'revert' labels.",
+        "Track rework deployments with a dedicated GitHub Deployment environment (e.g. 'rollback-production')."
+      ]
+    }
+  },
+  "vulnerabilities": [],
+  "scannedManifests": [],
+  "scores": {
+    "delivery": {
+      "score": 64,
+      "confidence": "medium",
+      "components": [
+        {
+          "name": "Deployment Frequency",
+          "rawScore": 75,
+          "weight": 0.25,
+          "effectiveWeight": 0.25,
+          "explanation": "3.32 deploys/week — High tier"
+        },
+        {
+          "name": "Change Lead Time",
+          "rawScore": 50,
+          "weight": 0.25,
+          "effectiveWeight": 0.075,
+          "explanation": "N/Ah median — Unknown tier"
+        },
+        {
+          "name": "Failed Deployment Recovery Time",
+          "rawScore": 50,
+          "weight": 0.2,
+          "effectiveWeight": 0.2,
+          "explanation": "48h median recovery"
+        },
+        {
+          "name": "Change Fail Rate",
+          "rawScore": 75,
+          "weight": 0.15,
+          "effectiveWeight": 0.15,
+          "explanation": "10% of deployments failed"
+        },
+        {
+          "name": "Pipeline Failure Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.045,
+          "explanation": "Insufficient data"
+        }
+      ],
+      "caveats": []
+    }
+  },
+  "recommendations": [
+    {
+      "category": "reliability",
+      "severity": "high",
+      "title": "Slow Failed Deployment Recovery",
+      "description": "Median 48h to recover from a failed deployment. DORA Elite is < 1h.",
+      "actionItems": [
+        "Implement one-click rollback to the previous successful deployment.",
+        "Add automated rollback triggers on key health-check failures.",
+        "Practice recovery drills to build muscle memory."
+      ]
+    },
+    {
+      "category": "security",
+      "severity": "low",
+      "title": "No Known Vulnerabilities",
+      "description": "OSV.dev found no known issues in scanned manifests.",
+      "actionItems": [
+        "Enable Dependabot or Renovate for automated dependency updates.",
+        "Schedule periodic scans as dependency vulnerability databases update daily."
+      ]
+    }
+  ],
+  "dailyDeployments": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0
+  ],
+  "scorecard": {
+    "grade": "D",
+    "deliveryScore": 64,
+    "deliveryConfidence": "medium",
+    "evidenceQuality": "D",
+    "securityHygiene": "pass",
+    "flowHealth": "pass",
+    "stabilityHealth": "warn",
+    "operationalMaturity": "warn",
+    "inferredMetricCount": 1,
+    "totalMetricCount": 5
+  },
+  "fixPacks": [
+    {
+      "id": "slow-recovery-time",
+      "finding": "Median failed deployment recovery time is 48h. DORA Elite: < 1h.",
+      "whyItMatters": "Long recovery time means production incidents have extended blast radius. The primary lever is a tested, one-click rollback path — not faster debugging.",
+      "confidence": "medium",
+      "impactArea": "recovery",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/rollback.yml",
+          "description": "One-click rollback workflow. Manually dispatchable from the Actions tab or gh CLI.",
+          "content": "# .github/workflows/rollback.yml\\n# One-click rollback workflow. Trigger manually with a target deployment ID\\n# or SHA to restore a previous production state.\\n\\nname: Rollback Production\\n\\non:\\n  workflow_dispatch:\\n    inputs:\\n      target_sha:\\n        description: 'Git SHA to roll back to (leave blank to use previous successful deployment)'\\n        required: false\\n      reason:\\n        description: 'Reason for rollback (for audit log)'\\n        required: true\\n\\njobs:\\n  rollback:\\n    runs-on: ubuntu-latest\\n    environment: production\\n    steps:\\n      - name: Checkout target SHA\\n        uses: actions/checkout@v4\\n        with:\\n          ref: \${{ inputs.target_sha || github.event.repository.default_branch }}\\n\\n      # Replace with your actual deploy command\\n      - name: Deploy rollback build\\n        run: |\\n          echo \\"Deploying rollback to production...\\"\\n          echo \\"Reason: \${{ inputs.reason }}\\"\\n          # Your deploy command here\\n\\n      - name: Create GitHub Deployment for rollback\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            const d = await github.rest.repos.createDeployment({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              ref: '\${{ inputs.target_sha }}' || context.sha,\\n              environment: 'production',\\n              auto_merge: false,\\n              required_contexts: [],\\n              description: 'ROLLBACK: \${{ inputs.reason }}',\\n            });\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: d.data.id,\\n              state: 'success',\\n              description: 'Rollback deployed',\\n            });\\n"
+        }
+      ],
+      "trustGain": 7,
+      "rationale": "Cutting recovery from 48h to <1h improves change safety and CI reliability dimensions"
+    }
+  ],
+  "forensics": [
+    {
+      "id": "release-hygiene",
+      "title": "No tagged releases found",
+      "severity": "warning",
+      "evidence": "0 releases found. 0% conventional commits (0/50)",
+      "metric": 0,
+      "threshold": 1,
+      "recommendation": "Tag releases with semantic versions — consumers need version anchors to depend on this safely"
+    }
+  ],
+  "verdict": {
+    "category": "unstable",
+    "headline": "Unstable — delivery is under stress",
+    "narrative": "This repo shows signs of delivery stress: slow recovery, unreliable CI pipelines, and 1 forensic signal. Focus on stabilisation before adding features.",
+    "strengths": [
+      "Strong deployment cadence (3.3/wk)",
+      "Low change failure rate (10%) — changes are well-tested before production"
+    ],
+    "risks": [
+      "No tagged releases found: 0 releases found. 0% conventional commits (0/50)",
+      "Unreliable CI pipeline — frequent build failures slow down delivery"
+    ],
+    "firstFix": "Tag releases with semantic versions — consumers need version anchors to depend on this safely"
+  },
+  "policy": {
+    "violations": [
+      {
+        "ruleId": "recovery-time",
+        "ruleName": "Failed Deployment Recovery Time",
+        "severity": "warning",
+        "message": "Median recovery time is 48h (threshold: 24h).",
+        "actualValue": "48h median",
+        "threshold": "< 24h",
+        "evidence": "Based on GitHub Deployment Statuses (production, failure→success transitions)",
+        "fix": "Implement one-click rollback and automated health-check-triggered rollback triggers."
+      }
+    ],
+    "shouldBlock": false,
+    "hasWarnings": true
+  }
+}"
+`;
+
+exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comment and verdict (PR and workflow-run endpoints both return HTTP 403 (today indistinguishable from no data)) > pr-comment 1`] = `
+"## 🚀 Delivery Health — \`fixture-org/endpoints-403\`
+
+> ⚠️ **No block.** 1 warning to review.
+
+| | Value | |
+|---|---|---|
+| **Grade** | **D** | 64/100 |
+| **Confidence** | ⚠️ Medium | |
+| **Trend** | — | vs. prior 30 days |
+
+### 📋 Scorecard Gates
+
+| Gate | Status | Evidence Grade |
+|------|--------|----------------|
+| Security Hygiene | 🟢 | D (4/5 direct) |
+| Flow Health | 🟢 | |
+| Stability | 🟡 | |
+| Operational Maturity | 🟡 | |
+
+### ⚠️ Warnings
+- **Failed Deployment Recovery Time** — Median recovery time is 48h (threshold: 24h).
+  - Evidence: Based on GitHub Deployment Statuses (production, failure→success transitions)
+  - Fix: Implement one-click rollback and automated health-check-triggered rollback triggers.
+
+<details>
+<summary>📊 Metric Details</summary>
+
+| Metric | Value | Tier | Confidence | Source |
+|--------|-------|------|------------|--------|
+| Deployment Frequency | 3.3/wk | 🟢 High | ✅ High | GitHub Deployment Statuses (production, success) |
+| Change Lead Time | — | ⚪ Unknown | ❓ Unknown |  |
+| Recovery Time | 48h median | 🟡 Medium | ✅ High | GitHub Deployment Statuses (production, failure→success transitions) |
+| Change Fail Rate | 10% | 🟢 High | ✅ High | GitHub Deployment Statuses (production, terminal state) |
+| Pipeline Failure Rate | — | ⚪ Unknown | ❓ Unknown |  |
+
+✅ **No vulnerabilities found** in scanned manifests (none)
+
+</details>
+
+### 🔧 Fix First
+**Slow Failed Deployment Recovery** — Median 48h to recover from a failed deployment. DORA Elite is < 1h.
+→ Implement one-click rollback to the previous successful deployment.
+
+### 🛠 Fix Packs (auto-generated artifacts)
+
+**Median failed deployment recovery time is 48h. DORA Elite: < 1h.** · Effort: low · Impact: recovery
+→ Long recovery time means production incidents have extended blast radius. The primary lever is a tested, one-click rollback path — not faster debugging.
+→ Artifacts: \`.github/workflows/rollback.yml\`
+
+---
+*delivery-intel · [docs](https://github.com/ParthibanRajasekaran/delivery-intel) · fetched Mon, 28 Dec 2026 00:00:00 GMT*"
+`;
+
+exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comment and verdict (PR and workflow-run endpoints both return HTTP 403 (today indistinguishable from no data)) > requests 1`] = `
+{
+  "github": {
+    "actions.listWorkflowRunsForRepo": 1,
+    "issues.listForRepo": 1,
+    "pulls.list": 1,
+    "repos.getBranchProtection": 1,
+    "repos.getContent": 11,
+    "repos.listCommits": 1,
+    "repos.listContributors": 1,
+    "repos.listDeploymentStatuses": 20,
+    "repos.listDeployments": 1,
+    "repos.listReleases": 1,
+  },
+  "osv": 0,
+}
+`;
+
+exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comment and verdict (PR and workflow-run endpoints both return HTTP 403 (today indistinguishable from no data)) > verdict 1`] = `
+"┌──────────────────────────────────────────────────────────────┐
+│   fixture-org/endpoints-403                                  │
+│   Grade D   Score 64/100   Confidence medium                 │
+└──────────────────────────────────────────────────────────────┘
+
+⚠   WARNINGS (1)
+──────────────────────────────────────────────────────────────
+  ▲ Failed Deployment Recovery Time
+     Median recovery time is 48h (threshold: 24h).
+     Evidence: Based on GitHub Deployment Statuses (production, failure→success transitions)
+     Fix: Implement one-click rollback and automated health-check-triggered rollback triggers.
+
+METRICS  (source · sample · confidence)
+──────────────────────────────────────────────────────────────
+  ● Deploy Frequency       3.3/wk   [high] GitHub Deployment Statuses (production, success)
+  ○ Change Lead Time       —        [?]    
+      ⚑ Insufficient PR or deployment history to compute lead time.
+  ● Recovery Time          48h      [high] GitHub Deployment Statuses (production, failure→success transitions)
+  ● Change Fail Rate       10%      [high] GitHub Deployment Statuses (production, terminal state)
+  ○ Pipeline Failures      —        [?]    
+      ⚑ No GitHub Actions workflow runs found.
+
+SIGNAL QUALITY
+──────────────────────────────────────────────────────────────
+  ◈ Production signal strength: high
+  · No merged PR history found in lookback window
+
+SECURITY
+──────────────────────────────────────────────────────────────
+  ✓ No known vulnerabilities found in scanned manifests
+
+VERDICT
+──────────────────────────────────────────────────────────────
+  ◈ Unstable — delivery is under stress
+     This repo shows signs of delivery stress: slow recovery, unreliable CI pipelines, and 1 forensic signal. Focus on stabilisation before adding features.
+
+     Strengths:
+       + Strong deployment cadence (3.3/wk)
+       + Low change failure rate (10%) — changes are well-tested before production
+     Risks:
+       − No tagged releases found: 0 releases found. 0% conventional commits (0/50)
+       − Unreliable CI pipeline — frequent build failures slow down delivery
+     First fix: Tag releases with semantic versions — consumers need version anchors to depend on this safely
+
+FORENSIC SIGNALS  (1 detected)
+──────────────────────────────────────────────────────────────
+  ▲ No tagged releases found
+     0 releases found. 0% conventional commits (0/50)
+     → Tag releases with semantic versions — consumers need version anchors to depend on this safely
+
+SCORECARD
+──────────────────────────────────────────────────────────────
+  [D] Evidence quality grade  (1/5 metrics inferred)
+  ✓ Security Hygiene     ✓ Flow Health
+  ▲ Stability Health     ▲ Operational Maturity
+  Delivery confidence: medium   Delivery score: 64/100
+
+FIX PACKS  (1 available)
+──────────────────────────────────────────────────────────────
+  1. Median failed deployment recovery time is 48h. DORA Elite: < 1h.
+     Long recovery time means production incidents have extended blast radius.
+     Effort: low   Impact: recovery
+     Artifacts: .github/workflows/rollback.yml
+
+FIX FIRST
+──────────────────────────────────────────────────────────────
+  1. Slow Failed Deployment Recovery
+     Median 48h to recover from a failed deployment. DORA Elite is < 1h.
+     → Implement one-click rollback to the previous successful deployment.
+
+  Fetched at <time>  ·  Schema v2
+  npx delivery-intel fixture-org/endpoints-403 --json  for full evidence
+"
+`;
+
+exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR comment and verdict (90 days of activity, 40 deployments with statuses, 100 PRs, 100 runs, one known vulnerability) > json 1`] = `
+"{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "fixture-org",
+    "repo": "healthy-oss"
+  },
+  "fetchedAt": "2026-12-28T00:00:00.000Z",
+  "repoProfile": {
+    "hasDeploymentsApiData": true,
+    "hasDeploymentStatuses": true,
+    "hasProductionDeployments": true,
+    "hasActionsRuns": true,
+    "hasMergedPrHistory": true,
+    "hasCommitHistory": true,
+    "hasDependencyManifest": true,
+    "hasSufficientHistory": true,
+    "productionSignalStrength": "high"
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 2.87,
+        "signalType": "deployment_statuses"
+      },
+      "tier": "High",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, success)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 36,
+        "windowDays": 88
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": []
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": 20,
+        "primarySignal": "pr_flow"
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (open→merge time)"
+      ],
+      "caveats": [
+        "No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.",
+        "DORA defines lead time as commit→production deploy, which may differ from PR flow time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 100,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PR open→merge duration is used as a proxy for commit-to-production lead time.",
+        "Teams that batch releases will show lower than actual lead time here."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with the deployed commit SHA to enable commit-to-deploy measurement."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": {
+        "medianHours": 54,
+        "p75Hours": 54,
+        "sampleSize": 4
+      },
+      "tier": "Medium",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, failure→success transitions)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 4,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Recovery is measured from the failed deployment status to the next successful deployment in the same production environment."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": {
+        "percentage": 10,
+        "reworkCount": 4,
+        "totalDeployments": 40
+      },
+      "tier": "High",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, terminal state)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 40,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Each deployment's terminal state (success/failure/error) is used. Rollback events are not separately tracked."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": {
+        "percentage": 17,
+        "failedRuns": 17,
+        "totalRuns": 100
+      },
+      "tier": "Medium",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Actions Workflow Runs"
+      ],
+      "caveats": [
+        "Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.",
+        "DORA's Change Fail Rate requires production deployment data and is computed separately."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 100,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Workflow runs with conclusion='failure' are counted as failures. Cancelled and skipped runs are excluded."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 40
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Deployments API (production)",
+        "GitHub Pull Requests (title/label heuristics)"
+      ],
+      "caveats": [
+        "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 40,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Deployments linked to PRs with rollback/hotfix labels or branch names containing those signals are counted as rework.",
+        "Deployments without a linked PR are checked by ref name only."
+      ],
+      "howToImproveAccuracy": [
+        "Label all rollback and hotfix PRs explicitly with 'rollback', 'hotfix', or 'revert' labels.",
+        "Track rework deployments with a dedicated GitHub Deployment environment (e.g. 'rollback-production')."
+      ]
+    }
+  },
+  "vulnerabilities": [
+    {
+      "packageName": "left-pad-fixture",
+      "currentVersion": "1.0.0",
+      "vulnId": "FIXTURE-0001",
+      "summary": "Synthetic vulnerability used by the baseline fixtures.",
+      "severity": "low",
+      "aliases": [
+        "CVE-0000-0001"
+      ],
+      "fixedVersion": "1.0.1"
+    }
+  ],
+  "scannedManifests": [
+    "npm (package.json)"
+  ],
+  "scores": {
+    "delivery": {
+      "score": 69,
+      "confidence": "high",
+      "components": [
+        {
+          "name": "Deployment Frequency",
+          "rawScore": 75,
+          "weight": 0.25,
+          "effectiveWeight": 0.25,
+          "explanation": "2.87 deploys/week — High tier"
+        },
+        {
+          "name": "Change Lead Time",
+          "rawScore": 100,
+          "weight": 0.25,
+          "effectiveWeight": 0.125,
+          "explanation": "20h median — Elite tier"
+        },
+        {
+          "name": "Failed Deployment Recovery Time",
+          "rawScore": 50,
+          "weight": 0.2,
+          "effectiveWeight": 0.2,
+          "explanation": "54h median recovery"
+        },
+        {
+          "name": "Change Fail Rate",
+          "rawScore": 75,
+          "weight": 0.15,
+          "effectiveWeight": 0.15,
+          "explanation": "10% of deployments failed"
+        },
+        {
+          "name": "Pipeline Failure Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.15,
+          "explanation": "17% pipeline failure rate"
+        }
+      ],
+      "caveats": []
+    }
+  },
+  "recommendations": [
+    {
+      "category": "reliability",
+      "severity": "high",
+      "title": "Slow Failed Deployment Recovery",
+      "description": "Median 54h to recover from a failed deployment. DORA Elite is < 1h.",
+      "actionItems": [
+        "Implement one-click rollback to the previous successful deployment.",
+        "Add automated rollback triggers on key health-check failures.",
+        "Practice recovery drills to build muscle memory."
+      ]
+    },
+    {
+      "category": "reliability",
+      "severity": "medium",
+      "title": "Moderate Pipeline Failure Rate",
+      "description": "17% pipeline failure rate. Review for flaky tests or environment issues.",
+      "actionItems": [
+        "Add retry logic for network-dependent test steps.",
+        "Isolate and quarantine flaky tests."
+      ]
+    }
+  ],
+  "dailyDeployments": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0
+  ],
+  "scorecard": {
+    "grade": "D",
+    "deliveryScore": 69,
+    "deliveryConfidence": "high",
+    "evidenceQuality": "B",
+    "securityHygiene": "pass",
+    "flowHealth": "pass",
+    "stabilityHealth": "warn",
+    "operationalMaturity": "pass",
+    "inferredMetricCount": 1,
+    "totalMetricCount": 5
+  },
+  "fixPacks": [
+    {
+      "id": "slow-recovery-time",
+      "finding": "Median failed deployment recovery time is 54h. DORA Elite: < 1h.",
+      "whyItMatters": "Long recovery time means production incidents have extended blast radius. The primary lever is a tested, one-click rollback path — not faster debugging.",
+      "confidence": "medium",
+      "impactArea": "recovery",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/rollback.yml",
+          "description": "One-click rollback workflow. Manually dispatchable from the Actions tab or gh CLI.",
+          "content": "# .github/workflows/rollback.yml\\n# One-click rollback workflow. Trigger manually with a target deployment ID\\n# or SHA to restore a previous production state.\\n\\nname: Rollback Production\\n\\non:\\n  workflow_dispatch:\\n    inputs:\\n      target_sha:\\n        description: 'Git SHA to roll back to (leave blank to use previous successful deployment)'\\n        required: false\\n      reason:\\n        description: 'Reason for rollback (for audit log)'\\n        required: true\\n\\njobs:\\n  rollback:\\n    runs-on: ubuntu-latest\\n    environment: production\\n    steps:\\n      - name: Checkout target SHA\\n        uses: actions/checkout@v4\\n        with:\\n          ref: \${{ inputs.target_sha || github.event.repository.default_branch }}\\n\\n      # Replace with your actual deploy command\\n      - name: Deploy rollback build\\n        run: |\\n          echo \\"Deploying rollback to production...\\"\\n          echo \\"Reason: \${{ inputs.reason }}\\"\\n          # Your deploy command here\\n\\n      - name: Create GitHub Deployment for rollback\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            const d = await github.rest.repos.createDeployment({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              ref: '\${{ inputs.target_sha }}' || context.sha,\\n              environment: 'production',\\n              auto_merge: false,\\n              required_contexts: [],\\n              description: 'ROLLBACK: \${{ inputs.reason }}',\\n            });\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: d.data.id,\\n              state: 'success',\\n              description: 'Rollback deployed',\\n            });\\n"
+        }
+      ],
+      "trustGain": 7,
+      "rationale": "Cutting recovery from 54h to <1h improves change safety and CI reliability dimensions"
+    }
+  ],
+  "forensics": [
+    {
+      "id": "rollback-signal",
+      "title": "Frequent rollbacks or hotfixes",
+      "severity": "warning",
+      "evidence": "16% of merged PRs are rollbacks (8) or hotfixes (8) out of 100 total",
+      "metric": 16,
+      "threshold": 15,
+      "recommendation": "Add pre-merge validation (staging deploys, canary checks) to catch issues before they reach production"
+    },
+    {
+      "id": "ci-flakiness",
+      "title": "CI reliability concerns",
+      "severity": "warning",
+      "evidence": "17% overall CI failure rate (17/100 runs). Worst: \\"CI\\" at 17%",
+      "metric": 17,
+      "threshold": 15,
+      "recommendation": "Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric"
+    },
+    {
+      "id": "maintainer-concentration",
+      "title": "High maintainer concentration",
+      "severity": "warning",
+      "evidence": "Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors",
+      "metric": 71,
+      "threshold": 70,
+      "recommendation": "Distribute ownership through CODEOWNERS, pair programming, and documented contribution guides"
+    },
+    {
+      "id": "release-hygiene",
+      "title": "Weak release hygiene",
+      "severity": "info",
+      "evidence": "0% of releases lack semver tags. 0% conventional commits",
+      "metric": 0,
+      "threshold": 30,
+      "recommendation": "Adopt semantic versioning and conventional commits — it makes changelogs automatable and dependencies predictable"
+    }
+  ],
+  "verdict": {
+    "category": "improving",
+    "headline": "Improving — delivery health is trending up",
+    "narrative": "Overall delivery health is moderate, but patterns suggest the team is actively improving. 3 forensic warnings remain — address these to sustain momentum.",
+    "strengths": [
+      "Strong deployment cadence (2.9/wk)",
+      "Fast change lead time — code moves from commit to production quickly",
+      "Low change failure rate (10%) — changes are well-tested before production"
+    ],
+    "risks": [
+      "Frequent rollbacks or hotfixes: 16% of merged PRs are rollbacks (8) or hotfixes (8) out of 100 total",
+      "CI reliability concerns: 17% overall CI failure rate (17/100 runs). Worst: \\"CI\\" at 17%",
+      "High maintainer concentration: Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors"
+    ],
+    "firstFix": "Add pre-merge validation (staging deploys, canary checks) to catch issues before they reach production"
+  },
+  "policy": {
+    "violations": [
+      {
+        "ruleId": "recovery-time",
+        "ruleName": "Failed Deployment Recovery Time",
+        "severity": "warning",
+        "message": "Median recovery time is 54h (threshold: 24h).",
+        "actualValue": "54h median",
+        "threshold": "< 24h",
+        "evidence": "Based on GitHub Deployment Statuses (production, failure→success transitions)",
+        "fix": "Implement one-click rollback and automated health-check-triggered rollback triggers."
+      }
+    ],
+    "shouldBlock": false,
+    "hasWarnings": true
+  }
+}"
+`;
+
+exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR comment and verdict (90 days of activity, 40 deployments with statuses, 100 PRs, 100 runs, one known vulnerability) > pr-comment 1`] = `
+"## 🚀 Delivery Health — \`fixture-org/healthy-oss\`
+
+> ⚠️ **No block.** 1 warning to review.
+
+| | Value | |
+|---|---|---|
+| **Grade** | **D** | 69/100 |
+| **Confidence** | ✅ High | |
+| **Trend** | — | vs. prior 30 days |
+
+### 📋 Scorecard Gates
+
+| Gate | Status | Evidence Grade |
+|------|--------|----------------|
+| Security Hygiene | 🟢 | B (4/5 direct) |
+| Flow Health | 🟢 | |
+| Stability | 🟡 | |
+| Operational Maturity | 🟢 | |
+
+### ⚠️ Warnings
+- **Failed Deployment Recovery Time** — Median recovery time is 54h (threshold: 24h).
+  - Evidence: Based on GitHub Deployment Statuses (production, failure→success transitions)
+  - Fix: Implement one-click rollback and automated health-check-triggered rollback triggers.
+
+<details>
+<summary>📊 Metric Details</summary>
+
+| Metric | Value | Tier | Confidence | Source |
+|--------|-------|------|------------|--------|
+| Deployment Frequency | 2.9/wk | 🟢 High | ✅ High | GitHub Deployment Statuses (production, success) |
+| Change Lead Time | 20h | 🟢 Elite | 🔴 Low | GitHub Pull Requests (open→merge time) |
+| Recovery Time | 54h median | 🟡 Medium | ✅ High | GitHub Deployment Statuses (production, failure→success transitions) |
+| Change Fail Rate | 10% | 🟢 High | ✅ High | GitHub Deployment Statuses (production, terminal state) |
+| Pipeline Failure Rate | 17% | 🟡 Medium | ✅ High | GitHub Actions Workflow Runs |
+
+**Vulnerabilities**
+| Severity | Count |
+|----------|-------|
+| Scanned manifests | npm (package.json) |
+
+</details>
+
+### 🔧 Fix First
+**Slow Failed Deployment Recovery** — Median 54h to recover from a failed deployment. DORA Elite is < 1h.
+→ Implement one-click rollback to the previous successful deployment.
+
+### 🛠 Fix Packs (auto-generated artifacts)
+
+**Median failed deployment recovery time is 54h. DORA Elite: < 1h.** · Effort: low · Impact: recovery
+→ Long recovery time means production incidents have extended blast radius. The primary lever is a tested, one-click rollback path — not faster debugging.
+→ Artifacts: \`.github/workflows/rollback.yml\`
+
+---
+*delivery-intel · [docs](https://github.com/ParthibanRajasekaran/delivery-intel) · fetched Mon, 28 Dec 2026 00:00:00 GMT*"
+`;
+
+exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR comment and verdict (90 days of activity, 40 deployments with statuses, 100 PRs, 100 runs, one known vulnerability) > requests 1`] = `
+{
+  "github": {
+    "actions.listWorkflowRunsForRepo": 1,
+    "issues.listForRepo": 1,
+    "pulls.list": 1,
+    "repos.getBranchProtection": 1,
+    "repos.getContent": 11,
+    "repos.listCommits": 1,
+    "repos.listContributors": 1,
+    "repos.listDeploymentStatuses": 40,
+    "repos.listDeployments": 1,
+    "repos.listReleases": 1,
+  },
+  "osv": 1,
+}
+`;
+
+exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR comment and verdict (90 days of activity, 40 deployments with statuses, 100 PRs, 100 runs, one known vulnerability) > verdict 1`] = `
+"┌──────────────────────────────────────────────────────────────┐
+│   fixture-org/healthy-oss                                    │
+│   Grade D   Score 69/100   Confidence high                   │
+└──────────────────────────────────────────────────────────────┘
+
+⚠   WARNINGS (1)
+──────────────────────────────────────────────────────────────
+  ▲ Failed Deployment Recovery Time
+     Median recovery time is 54h (threshold: 24h).
+     Evidence: Based on GitHub Deployment Statuses (production, failure→success transitions)
+     Fix: Implement one-click rollback and automated health-check-triggered rollback triggers.
+
+METRICS  (source · sample · confidence)
+──────────────────────────────────────────────────────────────
+  ● Deploy Frequency       2.9/wk   [high] GitHub Deployment Statuses (production, success)
+  ◆ Change Lead Time       20h      [low]  GitHub Pull Requests (open→merge time)
+      ⚑ No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.
+      ⚑ DORA defines lead time as commit→production deploy, which may differ from PR flow time.
+  ● Recovery Time          54h      [high] GitHub Deployment Statuses (production, failure→success transitions)
+  ● Change Fail Rate       10%      [high] GitHub Deployment Statuses (production, terminal state)
+  ● Pipeline Failures      17%      [high] GitHub Actions Workflow Runs
+      ⚑ Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.
+      ⚑ DORA's Change Fail Rate requires production deployment data and is computed separately.
+
+SIGNAL QUALITY
+──────────────────────────────────────────────────────────────
+  ◈ Production signal strength: high
+  ✓ Scanned manifests: npm (package.json)
+
+SECURITY
+──────────────────────────────────────────────────────────────
+
+VERDICT
+──────────────────────────────────────────────────────────────
+  ◈ Improving — delivery health is trending up
+     Overall delivery health is moderate, but patterns suggest the team is actively improving. 3 forensic warnings remain — address these to sustain momentum.
+
+     Strengths:
+       + Strong deployment cadence (2.9/wk)
+       + Fast change lead time — code moves from commit to production quickly
+       + Low change failure rate (10%) — changes are well-tested before production
+     Risks:
+       − Frequent rollbacks or hotfixes: 16% of merged PRs are rollbacks (8) or hotfixes (8) out of 100 total
+       − CI reliability concerns: 17% overall CI failure rate (17/100 runs). Worst: "CI" at 17%
+       − High maintainer concentration: Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors
+     First fix: Add pre-merge validation (staging deploys, canary checks) to catch issues before they reach production
+
+FORENSIC SIGNALS  (4 detected)
+──────────────────────────────────────────────────────────────
+  ▲ Frequent rollbacks or hotfixes
+     16% of merged PRs are rollbacks (8) or hotfixes (8) out of 100 total
+     → Add pre-merge validation (staging deploys, canary checks) to catch issues before they reach production
+  ▲ CI reliability concerns
+     17% overall CI failure rate (17/100 runs). Worst: "CI" at 17%
+     → Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric
+  ▲ High maintainer concentration
+     Top contributor (contributor-a) owns 71% of 170 commits. 3 total contributors
+     → Distribute ownership through CODEOWNERS, pair programming, and documented contribution guides
+  · Weak release hygiene
+     0% of releases lack semver tags. 0% conventional commits
+     → Adopt semantic versioning and conventional commits — it makes changelogs automatable and dependencies predictable
+
+SCORECARD
+──────────────────────────────────────────────────────────────
+  [B] Evidence quality grade  (1/5 metrics inferred)
+  ✓ Security Hygiene     ✓ Flow Health
+  ▲ Stability Health     ✓ Operational Maturity
+  Delivery confidence: high   Delivery score: 69/100
+
+FIX PACKS  (1 available)
+──────────────────────────────────────────────────────────────
+  1. Median failed deployment recovery time is 54h. DORA Elite: < 1h.
+     Long recovery time means production incidents have extended blast radius.
+     Effort: low   Impact: recovery
+     Artifacts: .github/workflows/rollback.yml
+
+FIX FIRST
+──────────────────────────────────────────────────────────────
+  1. Slow Failed Deployment Recovery
+     Median 54h to recover from a failed deployment. DORA Elite is < 1h.
+     → Implement one-click rollback to the previous successful deployment.
+
+  Fetched at <time>  ·  Schema v2
+  npx delivery-intel fixture-org/healthy-oss --json  for full evidence
+"
+`;
+
+exports[`v2 baseline at v1.8.6 > no-deployments > records result, policy, PR comment and verdict (merged PRs and runs only, no deployments API data (proxy path)) > json 1`] = `
+"{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "fixture-org",
+    "repo": "no-deployments"
+  },
+  "fetchedAt": "2026-12-28T00:00:00.000Z",
+  "repoProfile": {
+    "hasDeploymentsApiData": false,
+    "hasDeploymentStatuses": false,
+    "hasProductionDeployments": false,
+    "hasActionsRuns": true,
+    "hasMergedPrHistory": true,
+    "hasCommitHistory": true,
+    "hasDependencyManifest": true,
+    "hasSufficientHistory": true,
+    "productionSignalStrength": "low"
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 5.69,
+        "signalType": "merged_prs"
+      },
+      "tier": "High",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (merged, used as deployment proxy)"
+      ],
+      "caveats": [
+        "No GitHub Deployment data found. Using merged PRs as a proxy for deployment frequency. This may overstate actual production deployments if not all merges trigger a deploy."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 60,
+        "windowDays": 74
+      },
+      "assumptions": [
+        "Every merged PR is assumed to trigger a production deployment.",
+        "Repos that batch releases or require manual gates will show inflated frequency."
+      ],
+      "howToImproveAccuracy": [
+        "Add a deploy workflow that emits GitHub deployment events (see Fix Pack: missing-deployment-tracking)."
+      ]
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": 20,
+        "primarySignal": "pr_flow"
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (open→merge time)"
+      ],
+      "caveats": [
+        "No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.",
+        "DORA defines lead time as commit→production deploy, which may differ from PR flow time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 60,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PR open→merge duration is used as a proxy for commit-to-production lead time.",
+        "Teams that batch releases will show lower than actual lead time here."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with the deployed commit SHA to enable commit-to-deploy measurement."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": {
+        "medianHours": 30,
+        "p75Hours": 30,
+        "sampleSize": 10
+      },
+      "tier": "Medium",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Actions Workflow Runs (failure→success on same workflow)"
+      ],
+      "caveats": [
+        "No production deployment status data found. Using workflow run failure→success recovery as a proxy. DORA defines this metric in terms of production deployment recovery, not CI pipeline recovery."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 10,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "CI pipeline recovery (failure→success on the same workflow) is used as a proxy for production deployment recovery.",
+        "DORA MTTR is measured from production incident to recovery — this approximation may differ significantly."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with failure/success status to measure actual production recovery time."
+      ]
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 60
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (rollback/hotfix title/label heuristic)"
+      ],
+      "caveats": [
+        "No production deployment status data available.",
+        "Change Fail Rate estimated from PR titles/labels matching rollback, hotfix, revert, or incident patterns.",
+        "This is an approximation — actual DORA CFR requires production deployment failure data."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 60,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PRs with titles/labels containing 'revert', 'rollback', 'hotfix', or 'incident' are counted as failures.",
+        "Teams that don't label hotfixes will appear to have a lower than actual CFR."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with explicit success/failure status updates.",
+        "Label hotfix and rollback PRs consistently so heuristic detection is more reliable."
+      ]
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": {
+        "percentage": 16.7,
+        "failedRuns": 10,
+        "totalRuns": 60
+      },
+      "tier": "Medium",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Actions Workflow Runs"
+      ],
+      "caveats": [
+        "Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.",
+        "DORA's Change Fail Rate requires production deployment data and is computed separately."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 60,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Workflow runs with conclusion='failure' are counted as failures. Cancelled and skipped runs are excluded."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 60
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (rollback/hotfix title/label heuristic)"
+      ],
+      "caveats": [
+        "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking.",
+        "No production deployment data found. Using merged PRs as deployment proxy."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 60,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Merged PRs with rollback/hotfix/revert in title or labels are treated as rework deployments.",
+        "Teams that don't label rework PRs will appear to have a lower than actual rework rate."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events to measure actual production deployment rework rate.",
+        "Label all rollback, hotfix, and revert PRs consistently."
+      ]
+    }
+  },
+  "vulnerabilities": [],
+  "scannedManifests": [
+    "npm (package.json)"
+  ],
+  "scores": {
+    "delivery": {
+      "score": 73,
+      "confidence": "low",
+      "components": [
+        {
+          "name": "Deployment Frequency",
+          "rawScore": 75,
+          "weight": 0.25,
+          "effectiveWeight": 0.125,
+          "explanation": "5.69 deploys/week — High tier"
+        },
+        {
+          "name": "Change Lead Time",
+          "rawScore": 100,
+          "weight": 0.25,
+          "effectiveWeight": 0.125,
+          "explanation": "20h median — Elite tier"
+        },
+        {
+          "name": "Failed Deployment Recovery Time",
+          "rawScore": 50,
+          "weight": 0.2,
+          "effectiveWeight": 0.1,
+          "explanation": "30h median recovery"
+        },
+        {
+          "name": "Change Fail Rate",
+          "rawScore": 100,
+          "weight": 0.15,
+          "effectiveWeight": 0.075,
+          "explanation": "0% of deployments failed"
+        },
+        {
+          "name": "Pipeline Failure Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.15,
+          "explanation": "16.7% pipeline failure rate"
+        }
+      ],
+      "caveats": []
+    }
+  },
+  "recommendations": [
+    {
+      "category": "reliability",
+      "severity": "high",
+      "title": "Slow Failed Deployment Recovery",
+      "description": "Median 30h to recover from a failed deployment. DORA Elite is < 1h.",
+      "actionItems": [
+        "Implement one-click rollback to the previous successful deployment.",
+        "Add automated rollback triggers on key health-check failures.",
+        "Practice recovery drills to build muscle memory."
+      ]
+    },
+    {
+      "category": "reliability",
+      "severity": "medium",
+      "title": "Moderate Pipeline Failure Rate",
+      "description": "16.7% pipeline failure rate. Review for flaky tests or environment issues.",
+      "actionItems": [
+        "Add retry logic for network-dependent test steps.",
+        "Isolate and quarantine flaky tests."
+      ]
+    },
+    {
+      "category": "security",
+      "severity": "low",
+      "title": "No Known Vulnerabilities",
+      "description": "OSV.dev found no known issues in scanned manifests.",
+      "actionItems": [
+        "Enable Dependabot or Renovate for automated dependency updates.",
+        "Schedule periodic scans as dependency vulnerability databases update daily."
+      ]
+    }
+  ],
+  "dailyDeployments": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "scorecard": {
+    "grade": "C",
+    "deliveryScore": 73,
+    "deliveryConfidence": "low",
+    "evidenceQuality": "D",
+    "securityHygiene": "pass",
+    "flowHealth": "warn",
+    "stabilityHealth": "warn",
+    "operationalMaturity": "fail",
+    "inferredMetricCount": 4,
+    "totalMetricCount": 5
+  },
+  "fixPacks": [
+    {
+      "id": "missing-deployment-tracking",
+      "finding": "Deployment frequency is approximated from merged PRs — no GitHub deployment events found.",
+      "whyItMatters": "Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements. This inflates confidence in the output and makes trend detection unreliable. Deployment events cost minutes to add.",
+      "confidence": "high",
+      "impactArea": "trustworthiness",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/deploy-with-tracking.yml",
+          "description": "Add to your deploy workflow to emit GitHub deployment events. Enables direct measurement of frequency, lead time, CFR, and recovery time.",
+          "content": "# Add to your existing deploy workflow to emit GitHub deployment events.\\n# This enables delivery-intel to measure deployment frequency and recovery\\n# time directly from the GitHub Deployments API instead of approximating\\n# from merged PRs.\\n#\\n# See: https://docs.github.com/en/rest/deployments/deployments\\n\\nname: Deploy with tracking\\n\\non:\\n  push:\\n    branches: [main]\\n\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - uses: actions/checkout@v4\\n\\n      # 1. Create a deployment record\\n      - name: Create GitHub Deployment\\n        id: deployment\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            const d = await github.rest.repos.createDeployment({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              ref: context.sha,\\n              environment: 'production',\\n              auto_merge: false,\\n              required_contexts: [],\\n              description: 'Triggered by push to main',\\n            });\\n            return d.data.id;\\n          result-encoding: string\\n\\n      # 2. Your actual deploy step goes here\\n      - name: Deploy\\n        run: echo \\"Run your deploy command here\\"\\n\\n      # 3. Mark deployment as successful\\n      - name: Mark Deployment Success\\n        if: success()\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: \${{ steps.deployment.outputs.result }},\\n              state: 'success',\\n              environment: 'production',\\n              description: 'Deploy succeeded',\\n            });\\n\\n      # 4. Mark deployment as failed on error\\n      - name: Mark Deployment Failure\\n        if: failure()\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: \${{ steps.deployment.outputs.result }},\\n              state: 'failure',\\n              environment: 'production',\\n              description: 'Deploy failed',\\n            });\\n"
+        }
+      ],
+      "trustGain": 12,
+      "rationale": "Moves all DORA metrics from inferred to measured, raising confidence across every trust dimension"
+    },
+    {
+      "id": "slow-recovery-time",
+      "finding": "Median failed deployment recovery time is 30h. DORA Elite: < 1h.",
+      "whyItMatters": "Long recovery time means production incidents have extended blast radius. The primary lever is a tested, one-click rollback path — not faster debugging.",
+      "confidence": "medium",
+      "impactArea": "recovery",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/rollback.yml",
+          "description": "One-click rollback workflow. Manually dispatchable from the Actions tab or gh CLI.",
+          "content": "# .github/workflows/rollback.yml\\n# One-click rollback workflow. Trigger manually with a target deployment ID\\n# or SHA to restore a previous production state.\\n\\nname: Rollback Production\\n\\non:\\n  workflow_dispatch:\\n    inputs:\\n      target_sha:\\n        description: 'Git SHA to roll back to (leave blank to use previous successful deployment)'\\n        required: false\\n      reason:\\n        description: 'Reason for rollback (for audit log)'\\n        required: true\\n\\njobs:\\n  rollback:\\n    runs-on: ubuntu-latest\\n    environment: production\\n    steps:\\n      - name: Checkout target SHA\\n        uses: actions/checkout@v4\\n        with:\\n          ref: \${{ inputs.target_sha || github.event.repository.default_branch }}\\n\\n      # Replace with your actual deploy command\\n      - name: Deploy rollback build\\n        run: |\\n          echo \\"Deploying rollback to production...\\"\\n          echo \\"Reason: \${{ inputs.reason }}\\"\\n          # Your deploy command here\\n\\n      - name: Create GitHub Deployment for rollback\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            const d = await github.rest.repos.createDeployment({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              ref: '\${{ inputs.target_sha }}' || context.sha,\\n              environment: 'production',\\n              auto_merge: false,\\n              required_contexts: [],\\n              description: 'ROLLBACK: \${{ inputs.reason }}',\\n            });\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: d.data.id,\\n              state: 'success',\\n              description: 'Rollback deployed',\\n            });\\n"
+        }
+      ],
+      "trustGain": 7,
+      "rationale": "Cutting recovery from 30h to <1h improves change safety and CI reliability dimensions"
+    }
+  ],
+  "forensics": [
+    {
+      "id": "release-hygiene",
+      "title": "No tagged releases found",
+      "severity": "warning",
+      "evidence": "0 releases found. 0% conventional commits (0/50)",
+      "metric": 0,
+      "threshold": 1,
+      "recommendation": "Tag releases with semantic versions — consumers need version anchors to depend on this safely"
+    },
+    {
+      "id": "ci-flakiness",
+      "title": "CI reliability concerns",
+      "severity": "warning",
+      "evidence": "17% overall CI failure rate (10/60 runs). Worst: \\"CI\\" at 17%",
+      "metric": 17,
+      "threshold": 15,
+      "recommendation": "Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric"
+    },
+    {
+      "id": "maintainer-concentration",
+      "title": "Single maintainer — bus factor = 1",
+      "severity": "warning",
+      "evidence": "Only 1 contributor found. All commits come from a single author",
+      "metric": 100,
+      "threshold": 70,
+      "recommendation": "Recruit co-maintainers or document onboarding paths to reduce key-person risk"
+    }
+  ],
+  "verdict": {
+    "category": "improving",
+    "headline": "Improving — delivery health is trending up",
+    "narrative": "Overall delivery health is moderate, but patterns suggest the team is actively improving. 3 forensic warnings remain — address these to sustain momentum.",
+    "strengths": [
+      "Strong deployment cadence (5.7/wk)",
+      "Fast change lead time — code moves from commit to production quickly",
+      "Low change failure rate (0%) — changes are well-tested before production"
+    ],
+    "risks": [
+      "No tagged releases found: 0 releases found. 0% conventional commits (0/50)",
+      "CI reliability concerns: 17% overall CI failure rate (10/60 runs). Worst: \\"CI\\" at 17%",
+      "Single maintainer — bus factor = 1: Only 1 contributor found. All commits come from a single author"
+    ],
+    "firstFix": "Tag releases with semantic versions — consumers need version anchors to depend on this safely"
+  },
+  "policy": {
+    "violations": [
+      {
+        "ruleId": "recovery-time",
+        "ruleName": "Failed Deployment Recovery Time",
+        "severity": "warning",
+        "message": "Median recovery time is 30h (threshold: 24h).",
+        "actualValue": "30h median",
+        "threshold": "< 24h",
+        "evidence": "Based on GitHub Actions Workflow Runs (failure→success on same workflow)",
+        "fix": "Implement one-click rollback and automated health-check-triggered rollback triggers."
+      }
+    ],
+    "shouldBlock": false,
+    "hasWarnings": true
+  }
+}"
+`;
+
+exports[`v2 baseline at v1.8.6 > no-deployments > records result, policy, PR comment and verdict (merged PRs and runs only, no deployments API data (proxy path)) > pr-comment 1`] = `
+"## 🚀 Delivery Health — \`fixture-org/no-deployments\`
+
+> ⚠️ **No block.** 1 warning to review.
+
+| | Value | |
+|---|---|---|
+| **Grade** | **C** | 73/100 |
+| **Confidence** | 🔴 Low | |
+| **Trend** | — | vs. prior 30 days |
+
+### 📋 Scorecard Gates
+
+| Gate | Status | Evidence Grade |
+|------|--------|----------------|
+| Security Hygiene | 🟢 | D (1/5 direct) |
+| Flow Health | 🟡 | |
+| Stability | 🟡 | |
+| Operational Maturity | 🔴 | |
+
+### ⚠️ Warnings
+- **Failed Deployment Recovery Time** — Median recovery time is 30h (threshold: 24h).
+  - Evidence: Based on GitHub Actions Workflow Runs (failure→success on same workflow)
+  - Fix: Implement one-click rollback and automated health-check-triggered rollback triggers.
+
+<details>
+<summary>📊 Metric Details</summary>
+
+| Metric | Value | Tier | Confidence | Source |
+|--------|-------|------|------------|--------|
+| Deployment Frequency | 5.7/wk | 🟢 High | 🔴 Low | GitHub Pull Requests (merged, used as deployment proxy) |
+| Change Lead Time | 20h | 🟢 Elite | 🔴 Low | GitHub Pull Requests (open→merge time) |
+| Recovery Time | 30h median | 🟡 Medium | 🔴 Low | GitHub Actions Workflow Runs (failure→success on same workflow) |
+| Change Fail Rate | 0% | 🟢 Elite | 🔴 Low | GitHub Pull Requests (rollback/hotfix title/label heuristic) |
+| Pipeline Failure Rate | 16.7% | 🟡 Medium | ✅ High | GitHub Actions Workflow Runs |
+
+✅ **No vulnerabilities found** in scanned manifests (npm (package.json))
+
+</details>
+
+### 🔧 Fix First
+**Slow Failed Deployment Recovery** — Median 30h to recover from a failed deployment. DORA Elite is < 1h.
+→ Implement one-click rollback to the previous successful deployment.
+
+### 🛠 Fix Packs (auto-generated artifacts)
+
+**Deployment frequency is approximated from merged PRs — no GitHub deployment events found.** · Effort: low · Impact: trustworthiness
+→ Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements. This inflates confidence in the output and makes trend detection unreliable. Deployment events cost minutes to add.
+→ Artifacts: \`.github/workflows/deploy-with-tracking.yml\`
+
+**Median failed deployment recovery time is 30h. DORA Elite: < 1h.** · Effort: low · Impact: recovery
+→ Long recovery time means production incidents have extended blast radius. The primary lever is a tested, one-click rollback path — not faster debugging.
+→ Artifacts: \`.github/workflows/rollback.yml\`
+
+---
+*delivery-intel · [docs](https://github.com/ParthibanRajasekaran/delivery-intel) · fetched Mon, 28 Dec 2026 00:00:00 GMT*"
+`;
+
+exports[`v2 baseline at v1.8.6 > no-deployments > records result, policy, PR comment and verdict (merged PRs and runs only, no deployments API data (proxy path)) > requests 1`] = `
+{
+  "github": {
+    "actions.listWorkflowRunsForRepo": 1,
+    "issues.listForRepo": 1,
+    "pulls.list": 1,
+    "repos.getBranchProtection": 1,
+    "repos.getContent": 11,
+    "repos.listCommits": 1,
+    "repos.listContributors": 1,
+    "repos.listDeployments": 1,
+    "repos.listReleases": 1,
+  },
+  "osv": 3,
+}
+`;
+
+exports[`v2 baseline at v1.8.6 > no-deployments > records result, policy, PR comment and verdict (merged PRs and runs only, no deployments API data (proxy path)) > verdict 1`] = `
+"┌──────────────────────────────────────────────────────────────┐
+│   fixture-org/no-deployments                                 │
+│   Grade C   Score 73/100   Confidence low                    │
+└──────────────────────────────────────────────────────────────┘
+
+⚠   WARNINGS (1)
+──────────────────────────────────────────────────────────────
+  ▲ Failed Deployment Recovery Time
+     Median recovery time is 30h (threshold: 24h).
+     Evidence: Based on GitHub Actions Workflow Runs (failure→success on same workflow)
+     Fix: Implement one-click rollback and automated health-check-triggered rollback triggers.
+
+METRICS  (source · sample · confidence)
+──────────────────────────────────────────────────────────────
+  ● Deploy Frequency       5.7/wk   [low]  GitHub Pull Requests (merged, used as deployment proxy)
+      ⚑ No GitHub Deployment data found. Using merged PRs as a proxy for deployment frequency. This may overstate actual production deployments if not all merges trigger a deploy.
+  ◆ Change Lead Time       20h      [low]  GitHub Pull Requests (open→merge time)
+      ⚑ No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.
+      ⚑ DORA defines lead time as commit→production deploy, which may differ from PR flow time.
+  ● Recovery Time          30h      [low]  GitHub Actions Workflow Runs (failure→success on same workflow)
+      ⚑ No production deployment status data found. Using workflow run failure→success recovery as a proxy. DORA defines this metric in terms of production deployment recovery, not CI pipeline recovery.
+  ◆ Change Fail Rate       0%       [low]  GitHub Pull Requests (rollback/hotfix title/label heuristic)
+      ⚑ No production deployment status data available.
+      ⚑ Change Fail Rate estimated from PR titles/labels matching rollback, hotfix, revert, or incident patterns.
+      ⚑ This is an approximation — actual DORA CFR requires production deployment failure data.
+  ● Pipeline Failures      16.7%    [high] GitHub Actions Workflow Runs
+      ⚑ Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.
+      ⚑ DORA's Change Fail Rate requires production deployment data and is computed separately.
+
+SIGNAL QUALITY
+──────────────────────────────────────────────────────────────
+  ◈ Production signal strength: low
+  · No Deployments API data — using Actions runs as proxy
+  ✓ Scanned manifests: npm (package.json)
+
+SECURITY
+──────────────────────────────────────────────────────────────
+  ✓ No known vulnerabilities found in scanned manifests
+
+VERDICT
+──────────────────────────────────────────────────────────────
+  ◈ Improving — delivery health is trending up
+     Overall delivery health is moderate, but patterns suggest the team is actively improving. 3 forensic warnings remain — address these to sustain momentum.
+
+     Strengths:
+       + Strong deployment cadence (5.7/wk)
+       + Fast change lead time — code moves from commit to production quickly
+       + Low change failure rate (0%) — changes are well-tested before production
+     Risks:
+       − No tagged releases found: 0 releases found. 0% conventional commits (0/50)
+       − CI reliability concerns: 17% overall CI failure rate (10/60 runs). Worst: "CI" at 17%
+       − Single maintainer — bus factor = 1: Only 1 contributor found. All commits come from a single author
+     First fix: Tag releases with semantic versions — consumers need version anchors to depend on this safely
+
+FORENSIC SIGNALS  (3 detected)
+──────────────────────────────────────────────────────────────
+  ▲ No tagged releases found
+     0 releases found. 0% conventional commits (0/50)
+     → Tag releases with semantic versions — consumers need version anchors to depend on this safely
+  ▲ CI reliability concerns
+     17% overall CI failure rate (10/60 runs). Worst: "CI" at 17%
+     → Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric
+  ▲ Single maintainer — bus factor = 1
+     Only 1 contributor found. All commits come from a single author
+     → Recruit co-maintainers or document onboarding paths to reduce key-person risk
+
+SCORECARD
+──────────────────────────────────────────────────────────────
+  [D] Evidence quality grade  (4/5 metrics inferred)
+  ✓ Security Hygiene     ▲ Flow Health
+  ▲ Stability Health     ✖ Operational Maturity
+  Delivery confidence: low   Delivery score: 73/100
+
+FIX PACKS  (2 available)
+──────────────────────────────────────────────────────────────
+  1. Deployment frequency is approximated from merged PRs — no GitHub deployment events found.
+     Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements.
+     Effort: low   Impact: trustworthiness
+     Artifacts: .github/workflows/deploy-with-tracking.yml
+  2. Median failed deployment recovery time is 30h. DORA Elite: < 1h.
+     Long recovery time means production incidents have extended blast radius.
+     Effort: low   Impact: recovery
+     Artifacts: .github/workflows/rollback.yml
+
+FIX FIRST
+──────────────────────────────────────────────────────────────
+  1. Slow Failed Deployment Recovery
+     Median 30h to recover from a failed deployment. DORA Elite is < 1h.
+     → Implement one-click rollback to the previous successful deployment.
+
+  Fetched at <time>  ·  Schema v2
+  npx delivery-intel fixture-org/no-deployments --json  for full evidence
+"
+`;
+
+exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comment and verdict (100 deployments; statuses fetched for 13, the rest fail with HTTP 403 (issue #78)) > json 1`] = `
+"{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "fixture-org",
+    "repo": "statuses-403"
+  },
+  "fetchedAt": "2026-12-28T00:00:00.000Z",
+  "repoProfile": {
+    "hasDeploymentsApiData": true,
+    "hasDeploymentStatuses": true,
+    "hasProductionDeployments": true,
+    "hasActionsRuns": true,
+    "hasMergedPrHistory": true,
+    "hasCommitHistory": true,
+    "hasDependencyManifest": false,
+    "hasSufficientHistory": true,
+    "productionSignalStrength": "high"
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 8.4,
+        "signalType": "deployment_statuses"
+      },
+      "tier": "Elite",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, success)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 12,
+        "windowDays": 10
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": []
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": 20,
+        "primarySignal": "pr_flow"
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (open→merge time)"
+      ],
+      "caveats": [
+        "No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.",
+        "DORA defines lead time as commit→production deploy, which may differ from PR flow time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 80,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PR open→merge duration is used as a proxy for commit-to-production lead time.",
+        "Teams that batch releases will show lower than actual lead time here."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with the deployed commit SHA to enable commit-to-deploy measurement."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production)"
+      ],
+      "caveats": [
+        "Only one recovery event found — insufficient for a reliable median."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 1,
+        "windowDays": 30
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "More production deployment failures (and subsequent recoveries) are needed to compute a reliable median."
+      ]
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": {
+        "percentage": 7.7,
+        "reworkCount": 1,
+        "totalDeployments": 13
+      },
+      "tier": "High",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Deployment Statuses (production, terminal state)"
+      ],
+      "caveats": [],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 13,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Each deployment's terminal state (success/failure/error) is used. Rollback events are not separately tracked."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": {
+        "percentage": 16.3,
+        "failedRuns": 13,
+        "totalRuns": 80
+      },
+      "tier": "Medium",
+      "confidence": "high",
+      "evidenceSources": [
+        "GitHub Actions Workflow Runs"
+      ],
+      "caveats": [
+        "Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.",
+        "DORA's Change Fail Rate requires production deployment data and is computed separately."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 80,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Workflow runs with conclusion='failure' are counted as failures. Cancelled and skipped runs are excluded."
+      ],
+      "howToImproveAccuracy": []
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": {
+        "percentage": 0,
+        "reworkCount": 0,
+        "totalDeployments": 100
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Deployments API (production)",
+        "GitHub Pull Requests (title/label heuristics)"
+      ],
+      "caveats": [
+        "Rework detection uses heuristics: rollback/revert/hotfix in PR title or labels, and rapid corrective deployments after a failure.",
+        "This metric is marked as inferred — it is not authoritative without explicit rework tracking."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 100,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "Deployments linked to PRs with rollback/hotfix labels or branch names containing those signals are counted as rework.",
+        "Deployments without a linked PR are checked by ref name only."
+      ],
+      "howToImproveAccuracy": [
+        "Label all rollback and hotfix PRs explicitly with 'rollback', 'hotfix', or 'revert' labels.",
+        "Track rework deployments with a dedicated GitHub Deployment environment (e.g. 'rollback-production')."
+      ]
+    }
+  },
+  "vulnerabilities": [],
+  "scannedManifests": [],
+  "scores": {
+    "delivery": {
+      "score": 79,
+      "confidence": "medium",
+      "components": [
+        {
+          "name": "Deployment Frequency",
+          "rawScore": 100,
+          "weight": 0.25,
+          "effectiveWeight": 0.25,
+          "explanation": "8.4 deploys/week — Elite tier"
+        },
+        {
+          "name": "Change Lead Time",
+          "rawScore": 100,
+          "weight": 0.25,
+          "effectiveWeight": 0.125,
+          "explanation": "20h median — Elite tier"
+        },
+        {
+          "name": "Failed Deployment Recovery Time",
+          "rawScore": 50,
+          "weight": 0.2,
+          "effectiveWeight": 0.1,
+          "explanation": "Insufficient data"
+        },
+        {
+          "name": "Change Fail Rate",
+          "rawScore": 75,
+          "weight": 0.15,
+          "effectiveWeight": 0.15,
+          "explanation": "7.7% of deployments failed"
+        },
+        {
+          "name": "Pipeline Failure Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.15,
+          "explanation": "16.3% pipeline failure rate"
+        }
+      ],
+      "caveats": []
+    }
+  },
+  "recommendations": [
+    {
+      "category": "reliability",
+      "severity": "medium",
+      "title": "Moderate Pipeline Failure Rate",
+      "description": "16.3% pipeline failure rate. Review for flaky tests or environment issues.",
+      "actionItems": [
+        "Add retry logic for network-dependent test steps.",
+        "Isolate and quarantine flaky tests."
+      ]
+    },
+    {
+      "category": "security",
+      "severity": "low",
+      "title": "No Known Vulnerabilities",
+      "description": "OSV.dev found no known issues in scanned manifests.",
+      "actionItems": [
+        "Enable Dependabot or Renovate for automated dependency updates.",
+        "Schedule periodic scans as dependency vulnerability databases update daily."
+      ]
+    }
+  ],
+  "dailyDeployments": [
+    1,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "scorecard": {
+    "grade": "C+",
+    "deliveryScore": 79,
+    "deliveryConfidence": "medium",
+    "evidenceQuality": "B",
+    "securityHygiene": "pass",
+    "flowHealth": "pass",
+    "stabilityHealth": "pass",
+    "operationalMaturity": "pass",
+    "inferredMetricCount": 1,
+    "totalMetricCount": 5
+  },
+  "fixPacks": [],
+  "forensics": [
+    {
+      "id": "merge-to-deploy-lag",
+      "title": "Slow merge-to-deploy pipeline",
+      "severity": "critical",
+      "evidence": "Median 724h between PR merge and production deployment (80 samples)",
+      "metric": 724,
+      "threshold": 48,
+      "recommendation": "Automate deployment triggers on merge to main — CD should not require manual intervention"
+    },
+    {
+      "id": "release-hygiene",
+      "title": "No tagged releases found",
+      "severity": "warning",
+      "evidence": "0 releases found. 0% conventional commits (0/50)",
+      "metric": 0,
+      "threshold": 1,
+      "recommendation": "Tag releases with semantic versions — consumers need version anchors to depend on this safely"
+    },
+    {
+      "id": "ci-flakiness",
+      "title": "CI reliability concerns",
+      "severity": "warning",
+      "evidence": "16% overall CI failure rate (13/80 runs). Worst: \\"CI\\" at 16%",
+      "metric": 16,
+      "threshold": 15,
+      "recommendation": "Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric"
+    },
+    {
+      "id": "maintainer-concentration",
+      "title": "Single maintainer — bus factor = 1",
+      "severity": "warning",
+      "evidence": "Only 1 contributor found. All commits come from a single author",
+      "metric": 100,
+      "threshold": 70,
+      "recommendation": "Recruit co-maintainers or document onboarding paths to reduce key-person risk"
+    }
+  ],
+  "verdict": {
+    "category": "fast-but-fragile",
+    "headline": "Fast but fragile — ships fast, breaks often",
+    "narrative": "Throughput is strong — code ships frequently with low lead time. However, stability metrics reveal fragility: slow incident recovery suggests the team pushes fast but doesn't always catch breakage quickly. 1 critical forensic signal reinforce this pattern.First priority: stabilise before pushing frequency higher.",
+    "strengths": [
+      "Strong deployment cadence (8.4/wk)",
+      "Fast change lead time — code moves from commit to production quickly",
+      "Low change failure rate (7.7%) — changes are well-tested before production"
+    ],
+    "risks": [
+      "Slow merge-to-deploy pipeline: Median 724h between PR merge and production deployment (80 samples)",
+      "No tagged releases found: 0 releases found. 0% conventional commits (0/50)",
+      "CI reliability concerns: 16% overall CI failure rate (13/80 runs). Worst: \\"CI\\" at 16%"
+    ],
+    "firstFix": "Automate deployment triggers on merge to main — CD should not require manual intervention"
+  },
+  "policy": {
+    "violations": [],
+    "shouldBlock": false,
+    "hasWarnings": false
+  }
+}"
+`;
+
+exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comment and verdict (100 deployments; statuses fetched for 13, the rest fail with HTTP 403 (issue #78)) > pr-comment 1`] = `
+"## 🚀 Delivery Health — \`fixture-org/statuses-403\`
+
+> ✅ **No block.** Delivery health is stable.
+
+| | Value | |
+|---|---|---|
+| **Grade** | **C+** | 79/100 |
+| **Confidence** | ⚠️ Medium | |
+| **Trend** | — | vs. prior 30 days |
+
+### 📋 Scorecard Gates
+
+| Gate | Status | Evidence Grade |
+|------|--------|----------------|
+| Security Hygiene | 🟢 | B (4/5 direct) |
+| Flow Health | 🟢 | |
+| Stability | 🟢 | |
+| Operational Maturity | 🟢 | |
+
+<details>
+<summary>📊 Metric Details</summary>
+
+| Metric | Value | Tier | Confidence | Source |
+|--------|-------|------|------------|--------|
+| Deployment Frequency | 8.4/wk | 🟢 Elite | ✅ High | GitHub Deployment Statuses (production, success) |
+| Change Lead Time | 20h | 🟢 Elite | 🔴 Low | GitHub Pull Requests (open→merge time) |
+| Recovery Time | — | ⚪ Unknown | 🔴 Low | GitHub Deployment Statuses (production) |
+| Change Fail Rate | 7.7% | 🟢 High | ✅ High | GitHub Deployment Statuses (production, terminal state) |
+| Pipeline Failure Rate | 16.3% | 🟡 Medium | ✅ High | GitHub Actions Workflow Runs |
+
+✅ **No vulnerabilities found** in scanned manifests (none)
+
+</details>
+
+---
+*delivery-intel · [docs](https://github.com/ParthibanRajasekaran/delivery-intel) · fetched Mon, 28 Dec 2026 00:00:00 GMT*"
+`;
+
+exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comment and verdict (100 deployments; statuses fetched for 13, the rest fail with HTTP 403 (issue #78)) > requests 1`] = `
+{
+  "github": {
+    "actions.listWorkflowRunsForRepo": 1,
+    "issues.listForRepo": 1,
+    "pulls.list": 1,
+    "repos.getBranchProtection": 1,
+    "repos.getContent": 11,
+    "repos.listCommits": 1,
+    "repos.listContributors": 1,
+    "repos.listDeploymentStatuses": 100,
+    "repos.listDeployments": 1,
+    "repos.listReleases": 1,
+  },
+  "osv": 0,
+}
+`;
+
+exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comment and verdict (100 deployments; statuses fetched for 13, the rest fail with HTTP 403 (issue #78)) > verdict 1`] = `
+"┌──────────────────────────────────────────────────────────────┐
+│   fixture-org/statuses-403                                   │
+│   Grade C+   Score 79/100   Confidence medium                │
+└──────────────────────────────────────────────────────────────┘
+
+✓   NO POLICY VIOLATIONS
+──────────────────────────────────────────────────────────────
+  ✓ All delivery health policies are passing.
+
+METRICS  (source · sample · confidence)
+──────────────────────────────────────────────────────────────
+  ◆ Deploy Frequency       8.4/wk   [high] GitHub Deployment Statuses (production, success)
+  ◆ Change Lead Time       20h      [low]  GitHub Pull Requests (open→merge time)
+      ⚑ No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.
+      ⚑ DORA defines lead time as commit→production deploy, which may differ from PR flow time.
+  ○ Recovery Time          —        [low]  GitHub Deployment Statuses (production)
+      ⚑ Only one recovery event found — insufficient for a reliable median.
+  ● Change Fail Rate       7.7%     [high] GitHub Deployment Statuses (production, terminal state)
+  ● Pipeline Failures      16.3%    [high] GitHub Actions Workflow Runs
+      ⚑ Pipeline failure rate measures CI workflow run outcomes, not production deployment failures.
+      ⚑ DORA's Change Fail Rate requires production deployment data and is computed separately.
+
+SIGNAL QUALITY
+──────────────────────────────────────────────────────────────
+  ◈ Production signal strength: high
+
+SECURITY
+──────────────────────────────────────────────────────────────
+  ✓ No known vulnerabilities found in scanned manifests
+
+VERDICT
+──────────────────────────────────────────────────────────────
+  ◈ Fast but fragile — ships fast, breaks often
+     Throughput is strong — code ships frequently with low lead time. However, stability metrics reveal fragility: slow incident recovery suggests the team pushes fast but doesn't always catch breakage quickly. 1 critical forensic signal reinforce this pattern.First priority: stabilise before pushing frequency higher.
+
+     Strengths:
+       + Strong deployment cadence (8.4/wk)
+       + Fast change lead time — code moves from commit to production quickly
+       + Low change failure rate (7.7%) — changes are well-tested before production
+     Risks:
+       − Slow merge-to-deploy pipeline: Median 724h between PR merge and production deployment (80 samples)
+       − No tagged releases found: 0 releases found. 0% conventional commits (0/50)
+       − CI reliability concerns: 16% overall CI failure rate (13/80 runs). Worst: "CI" at 16%
+     First fix: Automate deployment triggers on merge to main — CD should not require manual intervention
+
+FORENSIC SIGNALS  (4 detected)
+──────────────────────────────────────────────────────────────
+  ✖ Slow merge-to-deploy pipeline
+     Median 724h between PR merge and production deployment (80 samples)
+     → Automate deployment triggers on merge to main — CD should not require manual intervention
+  ▲ No tagged releases found
+     0 releases found. 0% conventional commits (0/50)
+     → Tag releases with semantic versions — consumers need version anchors to depend on this safely
+  ▲ CI reliability concerns
+     16% overall CI failure rate (13/80 runs). Worst: "CI" at 16%
+     → Quarantine flaky tests, add retry logic for infrastructure failures, and track CI reliability as a first-class metric
+  ▲ Single maintainer — bus factor = 1
+     Only 1 contributor found. All commits come from a single author
+     → Recruit co-maintainers or document onboarding paths to reduce key-person risk
+
+SCORECARD
+──────────────────────────────────────────────────────────────
+  [B] Evidence quality grade  (1/5 metrics inferred)
+  ✓ Security Hygiene     ✓ Flow Health
+  ✓ Stability Health     ✓ Operational Maturity
+  Delivery confidence: medium   Delivery score: 79/100
+
+  Fetched at <time>  ·  Schema v2
+  npx delivery-intel fixture-org/statuses-403 --json  for full evidence
+"
+`;
+
+exports[`v2 baseline at v1.8.6 > tiny-repo > records result, policy, PR comment and verdict (3 PRs and 4 commits) > json 1`] = `
+"{
+  "schemaVersion": 2,
+  "repo": {
+    "owner": "fixture-org",
+    "repo": "tiny-repo"
+  },
+  "fetchedAt": "2026-12-28T00:00:00.000Z",
+  "repoProfile": {
+    "hasDeploymentsApiData": false,
+    "hasDeploymentStatuses": false,
+    "hasProductionDeployments": false,
+    "hasActionsRuns": false,
+    "hasMergedPrHistory": false,
+    "hasCommitHistory": true,
+    "hasDependencyManifest": false,
+    "hasSufficientHistory": false,
+    "productionSignalStrength": "none"
+  },
+  "metrics": {
+    "deploymentFrequency": {
+      "key": "deploymentFrequency",
+      "value": {
+        "deploymentsPerWeek": 0,
+        "signalType": "insufficient"
+      },
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Insufficient deployment or PR history to compute deployment frequency."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Add GitHub deployment events or ensure PRs are merged to the default branch."
+      ]
+    },
+    "changeLeadTime": {
+      "key": "changeLeadTime",
+      "value": {
+        "commitToDeployMedianHours": null,
+        "prFlowMedianHours": 13,
+        "primarySignal": "pr_flow"
+      },
+      "tier": "Elite",
+      "confidence": "low",
+      "evidenceSources": [
+        "GitHub Pull Requests (open→merge time)"
+      ],
+      "caveats": [
+        "No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.",
+        "DORA defines lead time as commit→production deploy, which may differ from PR flow time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 3,
+        "windowDays": 30
+      },
+      "assumptions": [
+        "PR open→merge duration is used as a proxy for commit-to-production lead time.",
+        "Teams that batch releases will show lower than actual lead time here."
+      ],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with the deployed commit SHA to enable commit-to-deploy measurement."
+      ]
+    },
+    "failedDeploymentRecoveryTime": {
+      "key": "failedDeploymentRecoveryTime",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "No production deployment status data found. Cannot compute Failed Deployment Recovery Time."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with failure/success status updates from your CI/CD pipeline."
+      ]
+    },
+    "changeFailRate": {
+      "key": "changeFailRate",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Cannot compute Change Fail Rate without production deployment status data.",
+        "Connect GitHub Deployments with explicit success/failure statuses to enable this metric."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Emit GitHub deployment events with success/failure status from your CI/CD pipeline."
+      ]
+    },
+    "pipelineFailureRate": {
+      "key": "pipelineFailureRate",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "No GitHub Actions workflow runs found."
+      ],
+      "isInferred": false,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Add GitHub Actions CI workflows to enable pipeline failure rate tracking."
+      ]
+    },
+    "deploymentReworkRate": {
+      "key": "deploymentReworkRate",
+      "value": null,
+      "tier": "Unknown",
+      "confidence": "unknown",
+      "evidenceSources": [],
+      "caveats": [
+        "Insufficient data to compute deployment rework rate."
+      ],
+      "isInferred": true,
+      "coverage": {
+        "sampleSize": 0,
+        "windowDays": 0
+      },
+      "assumptions": [],
+      "howToImproveAccuracy": [
+        "Ensure PRs are created and merged via GitHub, or add GitHub Deployment events."
+      ]
+    }
+  },
+  "vulnerabilities": [],
+  "scannedManifests": [],
+  "scores": {
+    "delivery": {
+      "score": 68,
+      "confidence": "unknown",
+      "components": [
+        {
+          "name": "Deployment Frequency",
+          "rawScore": 50,
+          "weight": 0.25,
+          "effectiveWeight": 0.075,
+          "explanation": "0 deploys/week — Unknown tier"
+        },
+        {
+          "name": "Change Lead Time",
+          "rawScore": 100,
+          "weight": 0.25,
+          "effectiveWeight": 0.125,
+          "explanation": "13h median — Elite tier"
+        },
+        {
+          "name": "Failed Deployment Recovery Time",
+          "rawScore": 50,
+          "weight": 0.2,
+          "effectiveWeight": 0.06,
+          "explanation": "Insufficient data"
+        },
+        {
+          "name": "Change Fail Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.045,
+          "explanation": "Insufficient data"
+        },
+        {
+          "name": "Pipeline Failure Rate",
+          "rawScore": 50,
+          "weight": 0.15,
+          "effectiveWeight": 0.045,
+          "explanation": "Insufficient data"
+        }
+      ],
+      "caveats": []
+    }
+  },
+  "recommendations": [
+    {
+      "category": "performance",
+      "severity": "medium",
+      "title": "Low Deployment Frequency",
+      "description": "0.0 deploys/week. Elite teams deploy multiple times per day.",
+      "actionItems": [
+        "Implement continuous deployment from your default branch.",
+        "Use feature flags to safely ship incomplete features.",
+        "Reduce batch size — smaller changes are safer and easier to deploy."
+      ]
+    },
+    {
+      "category": "security",
+      "severity": "low",
+      "title": "No Known Vulnerabilities",
+      "description": "OSV.dev found no known issues in scanned manifests.",
+      "actionItems": [
+        "Enable Dependabot or Renovate for automated dependency updates.",
+        "Schedule periodic scans as dependency vulnerability databases update daily."
+      ]
+    }
+  ],
+  "dailyDeployments": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "scorecard": {
+    "grade": "D",
+    "deliveryScore": 68,
+    "deliveryConfidence": "unknown",
+    "evidenceQuality": "D",
+    "securityHygiene": "pass",
+    "flowHealth": "pass",
+    "stabilityHealth": "warn",
+    "operationalMaturity": "fail",
+    "inferredMetricCount": 4,
+    "totalMetricCount": 5
+  },
+  "fixPacks": [
+    {
+      "id": "missing-deployment-tracking",
+      "finding": "Deployment frequency is approximated from merged PRs — no GitHub deployment events found.",
+      "whyItMatters": "Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements. This inflates confidence in the output and makes trend detection unreliable. Deployment events cost minutes to add.",
+      "confidence": "high",
+      "impactArea": "trustworthiness",
+      "effort": "low",
+      "artifacts": [
+        {
+          "type": "github-actions-yaml",
+          "filename": ".github/workflows/deploy-with-tracking.yml",
+          "description": "Add to your deploy workflow to emit GitHub deployment events. Enables direct measurement of frequency, lead time, CFR, and recovery time.",
+          "content": "# Add to your existing deploy workflow to emit GitHub deployment events.\\n# This enables delivery-intel to measure deployment frequency and recovery\\n# time directly from the GitHub Deployments API instead of approximating\\n# from merged PRs.\\n#\\n# See: https://docs.github.com/en/rest/deployments/deployments\\n\\nname: Deploy with tracking\\n\\non:\\n  push:\\n    branches: [main]\\n\\njobs:\\n  deploy:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - uses: actions/checkout@v4\\n\\n      # 1. Create a deployment record\\n      - name: Create GitHub Deployment\\n        id: deployment\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            const d = await github.rest.repos.createDeployment({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              ref: context.sha,\\n              environment: 'production',\\n              auto_merge: false,\\n              required_contexts: [],\\n              description: 'Triggered by push to main',\\n            });\\n            return d.data.id;\\n          result-encoding: string\\n\\n      # 2. Your actual deploy step goes here\\n      - name: Deploy\\n        run: echo \\"Run your deploy command here\\"\\n\\n      # 3. Mark deployment as successful\\n      - name: Mark Deployment Success\\n        if: success()\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: \${{ steps.deployment.outputs.result }},\\n              state: 'success',\\n              environment: 'production',\\n              description: 'Deploy succeeded',\\n            });\\n\\n      # 4. Mark deployment as failed on error\\n      - name: Mark Deployment Failure\\n        if: failure()\\n        uses: actions/github-script@v7\\n        with:\\n          script: |\\n            await github.rest.repos.createDeploymentStatus({\\n              owner: context.repo.owner,\\n              repo: context.repo.repo,\\n              deployment_id: \${{ steps.deployment.outputs.result }},\\n              state: 'failure',\\n              environment: 'production',\\n              description: 'Deploy failed',\\n            });\\n"
+        }
+      ],
+      "trustGain": 12,
+      "rationale": "Moves all DORA metrics from inferred to measured, raising confidence across every trust dimension"
+    }
+  ],
+  "forensics": [
+    {
+      "id": "maintainer-concentration",
+      "title": "Single maintainer — bus factor = 1",
+      "severity": "warning",
+      "evidence": "Only 1 contributor found. All commits come from a single author",
+      "metric": 100,
+      "threshold": 70,
+      "recommendation": "Recruit co-maintainers or document onboarding paths to reduce key-person risk"
+    }
+  ],
+  "verdict": {
+    "category": "unknown",
+    "headline": "Insufficient evidence — needs better signal",
+    "narrative": "Insufficient evidence to confidently assess this repo. Most metrics were inferred from proxy signals. To get an accurate reading, emit deployment events from CI/CD and use the GitHub Deployments API.",
+    "strengths": [
+      "Fast change lead time — code moves from commit to production quickly"
+    ],
+    "risks": [
+      "Single maintainer — bus factor = 1: Only 1 contributor found. All commits come from a single author",
+      "Low deployment frequency — code changes batch up, increasing blast radius",
+      "High change failure rate — production deployments frequently need recovery"
+    ],
+    "firstFix": "Recruit co-maintainers or document onboarding paths to reduce key-person risk"
+  },
+  "policy": {
+    "violations": [],
+    "shouldBlock": false,
+    "hasWarnings": false
+  }
+}"
+`;
+
+exports[`v2 baseline at v1.8.6 > tiny-repo > records result, policy, PR comment and verdict (3 PRs and 4 commits) > pr-comment 1`] = `
+"## 🚀 Delivery Health — \`fixture-org/tiny-repo\`
+
+> ✅ **No block.** Delivery health is stable.
+
+| | Value | |
+|---|---|---|
+| **Grade** | **D** | 68/100 |
+| **Confidence** | ❓ Unknown | |
+| **Trend** | — | vs. prior 30 days |
+
+### 📋 Scorecard Gates
+
+| Gate | Status | Evidence Grade |
+|------|--------|----------------|
+| Security Hygiene | 🟢 | D (1/5 direct) |
+| Flow Health | 🟢 | |
+| Stability | 🟡 | |
+| Operational Maturity | 🔴 | |
+
+<details>
+<summary>📊 Metric Details</summary>
+
+| Metric | Value | Tier | Confidence | Source |
+|--------|-------|------|------------|--------|
+| Deployment Frequency | 0.0/wk | ⚪ Unknown | ❓ Unknown |  |
+| Change Lead Time | 13h | 🟢 Elite | 🔴 Low | GitHub Pull Requests (open→merge time) |
+| Recovery Time | — | ⚪ Unknown | ❓ Unknown |  |
+| Change Fail Rate | — | ⚪ Unknown | ❓ Unknown |  |
+| Pipeline Failure Rate | — | ⚪ Unknown | ❓ Unknown |  |
+
+✅ **No vulnerabilities found** in scanned manifests (none)
+
+</details>
+
+### 🛠 Fix Packs (auto-generated artifacts)
+
+**Deployment frequency is approximated from merged PRs — no GitHub deployment events found.** · Effort: low · Impact: trustworthiness
+→ Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements. This inflates confidence in the output and makes trend detection unreliable. Deployment events cost minutes to add.
+→ Artifacts: \`.github/workflows/deploy-with-tracking.yml\`
+
+---
+*delivery-intel · [docs](https://github.com/ParthibanRajasekaran/delivery-intel) · fetched Mon, 28 Dec 2026 00:00:00 GMT*"
+`;
+
+exports[`v2 baseline at v1.8.6 > tiny-repo > records result, policy, PR comment and verdict (3 PRs and 4 commits) > requests 1`] = `
+{
+  "github": {
+    "actions.listWorkflowRunsForRepo": 1,
+    "issues.listForRepo": 1,
+    "pulls.list": 1,
+    "repos.getBranchProtection": 1,
+    "repos.getContent": 11,
+    "repos.listCommits": 1,
+    "repos.listContributors": 1,
+    "repos.listDeployments": 1,
+    "repos.listReleases": 1,
+  },
+  "osv": 0,
+}
+`;
+
+exports[`v2 baseline at v1.8.6 > tiny-repo > records result, policy, PR comment and verdict (3 PRs and 4 commits) > verdict 1`] = `
+"┌──────────────────────────────────────────────────────────────┐
+│   fixture-org/tiny-repo                                      │
+│   Grade D   Score 68/100   Confidence unknown                │
+└──────────────────────────────────────────────────────────────┘
+
+✓   NO POLICY VIOLATIONS
+──────────────────────────────────────────────────────────────
+  ✓ All delivery health policies are passing.
+
+METRICS  (source · sample · confidence)
+──────────────────────────────────────────────────────────────
+  ○ Deploy Frequency       0.0/wk   [?]    
+      ⚑ Insufficient deployment or PR history to compute deployment frequency.
+  ◆ Change Lead Time       13h      [low]  GitHub Pull Requests (open→merge time)
+      ⚑ No production deployment + commit linkage found. Using PR open→merge time as a lead time proxy.
+      ⚑ DORA defines lead time as commit→production deploy, which may differ from PR flow time.
+  ○ Recovery Time          —        [?]    
+      ⚑ No production deployment status data found. Cannot compute Failed Deployment Recovery Time.
+  ○ Change Fail Rate       —        [?]    
+      ⚑ Cannot compute Change Fail Rate without production deployment status data.
+      ⚑ Connect GitHub Deployments with explicit success/failure statuses to enable this metric.
+  ○ Pipeline Failures      —        [?]    
+      ⚑ No GitHub Actions workflow runs found.
+
+SIGNAL QUALITY
+──────────────────────────────────────────────────────────────
+  ◈ Production signal strength: none
+  · No Deployments API data — using Actions runs as proxy
+  · No merged PR history found in lookback window
+
+SECURITY
+──────────────────────────────────────────────────────────────
+  ✓ No known vulnerabilities found in scanned manifests
+
+VERDICT
+──────────────────────────────────────────────────────────────
+  ◈ Insufficient evidence — needs better signal
+     Insufficient evidence to confidently assess this repo. Most metrics were inferred from proxy signals. To get an accurate reading, emit deployment events from CI/CD and use the GitHub Deployments API.
+
+     Strengths:
+       + Fast change lead time — code moves from commit to production quickly
+     Risks:
+       − Single maintainer — bus factor = 1: Only 1 contributor found. All commits come from a single author
+       − Low deployment frequency — code changes batch up, increasing blast radius
+       − High change failure rate — production deployments frequently need recovery
+     First fix: Recruit co-maintainers or document onboarding paths to reduce key-person risk
+
+FORENSIC SIGNALS  (1 detected)
+──────────────────────────────────────────────────────────────
+  ▲ Single maintainer — bus factor = 1
+     Only 1 contributor found. All commits come from a single author
+     → Recruit co-maintainers or document onboarding paths to reduce key-person risk
+
+SCORECARD
+──────────────────────────────────────────────────────────────
+  [D] Evidence quality grade  (4/5 metrics inferred)
+  ✓ Security Hygiene     ✓ Flow Health
+  ▲ Stability Health     ✖ Operational Maturity
+  Delivery confidence: unknown   Delivery score: 68/100
+
+FIX PACKS  (1 available)
+──────────────────────────────────────────────────────────────
+  1. Deployment frequency is approximated from merged PRs — no GitHub deployment events found.
+     Without deployment events, DORA metrics (frequency, lead time, change fail rate, recovery time) are inferred proxies, not measurements.
+     Effort: low   Impact: trustworthiness
+     Artifacts: .github/workflows/deploy-with-tracking.yml
+
+  Fetched at <time>  ·  Schema v2
+  npx delivery-intel fixture-org/tiny-repo --json  for full evidence
+"
+`;

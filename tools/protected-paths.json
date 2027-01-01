@@ -1,0 +1,39 @@
+{
+  "comment": "Paths whose change needs a maintainer-applied label. Read from the base branch, so a PR cannot edit its own rules.",
+  "rules": [
+    {
+      "id": "guardrails",
+      "label": "protected-change",
+      "reason": "CI, lint, architecture, contract and agent-rule files define what 'passing' means.",
+      "paths": [
+        ".github/workflows/",
+        ".github/CODEOWNERS",
+        ".github/copilot-instructions.md",
+        ".husky/",
+        ".dependency-cruiser.cjs",
+        "eslint.config.mjs",
+        "vitest.config.ts",
+        "tsconfig.json",
+        "tsconfig.cli.json",
+        "tools/",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "src/__tests__/contracts/",
+        "src/__tests__/workflows.test.ts",
+        "src/__tests__/support/",
+        "action.yml",
+        "Dockerfile"
+      ]
+    },
+    {
+      "id": "dependencies",
+      "label": "dependency-change",
+      "alsoAccepted": ["dependencies"],
+      "reason": "New or changed dependencies widen the supply-chain surface.",
+      "paths": ["package.json", "package-lock.json"]
+    }
+  ],
+  "snapshotPathFragment": "__snapshots__/",
+  "registerPath": "docs/behaviour-changes.md",
+  "deletedTestLabel": "protected-change"
+}

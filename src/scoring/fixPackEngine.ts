@@ -17,7 +17,7 @@
 // ============================================================================
 
 import type { MetricSuite, MetricConfidence } from "../domain/metrics.js";
-import type { DependencyVulnerability } from "../cli/analyzer.js";
+import type { DependencyVulnerability } from "../domain/vulnerability.js";
 
 // ---------------------------------------------------------------------------
 // Fix artifact types

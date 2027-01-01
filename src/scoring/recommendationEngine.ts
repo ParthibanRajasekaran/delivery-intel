@@ -8,7 +8,8 @@
 
 import type { MetricSuite } from "../domain/metrics.js";
 import type { ScoreBreakdown } from "../domain/scoring.js";
-import type { DependencyVulnerability, Suggestion } from "../cli/analyzer.js";
+import type { DependencyVulnerability } from "../domain/vulnerability.js";
+import type { Suggestion } from "../domain/suggestion.js";
 
 export function generateRecommendationsV2(
   metrics: MetricSuite,

@@ -1,0 +1,68 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`action.yml surface at v1.8.6 > inputs, defaults and outputs 1`] = `
+{
+  "inputs": {
+    "fail-below": {
+      "default": "40",
+      "required": "false",
+    },
+    "flags": {
+      "default": "",
+      "required": "false",
+    },
+    "pr-comment": {
+      "default": "false",
+      "required": "false",
+    },
+    "repo": {
+      "default": "\${{ github.repository }}",
+      "required": "false",
+    },
+    "token": {
+      "default": "\${{ github.token }}",
+      "required": "false",
+    },
+  },
+  "outputs": [
+    "change-failure-rate",
+    "deploy-frequency",
+    "grade",
+    "lead-time",
+    "mean-time-to-restore",
+    "score",
+  ],
+}
+`;
+
+exports[`package surface at v1.8.6 > entry points and published files 1`] = `
+{
+  "bin": {
+    "delivery-intel": "./bin/delivery-intel.js",
+  },
+  "exports": null,
+  "files": [
+    "dist/",
+    "bin/",
+  ],
+  "main": "./dist/cli/analyzer.js",
+  "name": "delivery-intel",
+  "type": "module",
+  "types": "./dist/cli/analyzer.d.ts",
+}
+`;
+
+exports[`package surface at v1.8.6 > library runtime exports (main entry) 1`] = `
+[
+  "analyze: function",
+  "bucketLast7Days: function",
+  "computeTrend: function",
+  "parseRepoSlug: function",
+]
+`;
+
+exports[`package surface at v1.8.6 > node engine range 1`] = `
+{
+  "node": ">=18.0.0",
+}
+`;
