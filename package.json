@@ -60,6 +60,7 @@
     "jittest": "tsx src/jittest/cli.ts",
     "jittest:ci": "tsx src/jittest/cli.ts",
     "scan:fixtures": "node tools/scan-fixtures.mjs",
+    "scan:secrets": "node tools/scan-secrets.mjs",
     "arch": "depcruise src --config .dependency-cruiser.cjs",
     "validate": "npm run lint && npm run arch && npm run typecheck && npm run test",
     "prepare": "husky",
