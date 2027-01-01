@@ -1,76 +1,76 @@
 # Contributing to delivery-intel
 
-Thanks for considering contributing. Here's how to get started.
+Thanks for considering a contribution. Everyone, human or AI-assisted, follows the same rules, and CI enforces them. The short version of the rules for agents is in [AGENTS.md](AGENTS.md).
 
-## Development Setup
+## Setup
+
+Node 20 or newer.
 
 ```bash
 git clone https://github.com/ParthibanRajasekaran/delivery-intel.git
 cd delivery-intel
-npm install
+npm ci --legacy-peer-deps --ignore-scripts
 ```
 
-## Available Scripts
+## Where does my change go?
 
-| Command | What it does |
-|---------|-------------|
-| `npm run dev` | Start the Next.js dashboard in dev mode |
-| `npm run build` | Production build of the dashboard |
-| `npm run build:cli` | Compile the standalone CLI |
-| `npm run lint` | Run ESLint across the codebase |
-| `npm run lint:fix` | Auto-fix lint issues |
-| `npm run format` | Format all files with Prettier |
-| `npm run format:check` | Check formatting without modifying files |
-| `npm run typecheck` | Run TypeScript compiler in check mode |
-| `npm run test` | Run unit tests with Vitest |
-| `npm run test:coverage` | Run tests with coverage report |
+| I want to change | It lives in | Read first |
+| --- | --- | --- |
+| A metric, score or threshold | `src/metrics`, `src/scoring`, `src/domain` | [docs/methodology.md](docs/methodology.md), [docs/glossary.md](docs/glossary.md) |
+| How data is fetched | `src/collectors`, `src/security` | [ADR-002](docs/adr/0002-errors-are-values.md), [ADR-003](docs/adr/0003-coverage-to-confidence.md) |
+| What the CLI prints or accepts | `src/cli` | [docs/cli.md](docs/cli.md) |
+| The Action | `action.yml` | [docs/cli.md](docs/cli.md) |
+| The legacy dashboard | `src/app`, `src/components`, `src/lib` | It is being removed. Avoid new work here |
 
-## Workflow
+The layers and their allowed imports are in [ADR-001](docs/adr/0001-layered-architecture.md) and enforced by `npm run arch`.
 
-1. Fork the repo and create a branch from `main`
-2. Make your changes
-3. Make sure all quality gates pass locally:
-   ```bash
-   npm run lint && npm run typecheck && npm run test
-   ```
-4. Commit using [Conventional Commits](https://www.conventionalcommits.org/). The pre-commit hook will lint and format staged files automatically
-5. Open a pull request against `main`
-
-## Pre-commit Hooks
-
-This repo uses [Husky](https://typicode.github.io/husky/) + [lint-staged](https://github.com/lint-staged/lint-staged) to enforce quality before code reaches the repo:
-
-- **pre-commit**: Runs ESLint and Prettier on staged files
-- **pre-push**: Runs the TypeScript compiler to catch type errors
-
-These run automatically. No setup needed after `npm install`.
-
-## Code Style
-
-- TypeScript everywhere
-- Use `type` imports (`import type { ... }`), enforced by ESLint
-- Prefer `const` over `let`, never use `var`
-- Strict equality (`===`), always use curly braces
-
-## Testing
-
-We use [Vitest](https://vitest.dev/) for testing. Tests live next to the code they test in `__tests__` directories.
+## Before you open a pull request
 
 ```bash
-# Run tests
-npm run test
-
-# Run with coverage
-npm run test:coverage
+npm run lint && npm run typecheck && npm run arch && npm run scan:fixtures
+npm run format:check && npm test
+npm run build:cli && npm run test:package
 ```
 
-Coverage thresholds are enforced in CI. PRs that drop coverage below the threshold will fail.
+Small pull requests get reviewed faster: one concern per pull request, one reason per commit. Use [Conventional Commits](https://www.conventionalcommits.org/).
 
-## Reporting Issues
+## What CI enforces
 
-Use [GitHub Issues](https://github.com/ParthibanRajasekaran/delivery-intel/issues). Please include:
+| Gate | What it stops |
+| --- | --- |
+| Lint, typecheck, format | Style and type errors. Skipped or focused tests and unused `eslint-disable` are errors |
+| Architecture (`npm run arch`) | Imports that cross a layer the wrong way, cycles |
+| Baseline and contract tests | Any change to recorded output, exit codes, package surface, or per-person data |
+| Coverage ratchet | Coverage dropping. Floors live in `coverage-baseline.json` and only go up |
+| Fixture scan | Tokens, emails and control characters in fixtures and recorded examples |
+| Protected paths | Changes to CI, lint, architecture, contract and tool files without a maintainer label |
 
-- Steps to reproduce
-- Expected vs actual behavior
-- Node.js version and OS
-- Any relevant error output
+If a gate blocks you, fix the code. Do not loosen the gate.
+
+## Protected files
+
+Changes to `.github/workflows/`, lint, architecture, contract, `tools/` and agent-rule files need the `protected-change` label. Changes to `package.json` or the lockfile need `dependency-change`. Only maintainers can apply labels. Say in the pull request why the change is needed.
+
+## Changing behaviour on purpose
+
+The baseline snapshots record what the tool does today. If your change is meant to alter a snapshot, add a row to [docs/behaviour-changes.md](docs/behaviour-changes.md) saying what changes, who is affected and why. Never update snapshots just to make a failure disappear.
+
+## Tests
+
+- Tests are deterministic: no real network, no real clock, no sleeps, no dependence on time zone or locale. Use `src/__tests__/support/githubStub.ts` and fake timers.
+- A test that fails intermittently is fixed or removed within two days, not retried.
+- Never commit real logins, emails or tokens. Use `createSanitizer` and the runtime-built canaries in `src/__tests__/support/hostileText.ts`.
+- Fix a bug by writing the failing test first.
+
+## Using AI coding tools
+
+You are welcome to use Codex, Copilot, Claude Code or any other tool. You remain responsible for the change:
+
+- Read and understand every line before you open the pull request.
+- Run the gates yourself. Do not paste generated output you have not run.
+- Say in the pull request that a tool helped and what you checked yourself.
+- Do not let a tool edit protected files, snapshots, coverage floors or lint rules to get a green build.
+
+## Reporting issues
+
+Use [GitHub Issues](https://github.com/ParthibanRajasekaran/delivery-intel/issues). If a number looks wrong, use the "A number looks wrong" form: it asks for exactly what we need to reproduce it. For security problems, see [SECURITY.md](SECURITY.md) and do not open a public issue.
