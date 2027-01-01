@@ -7,16 +7,15 @@
 # the PR file list and labels, which only maintainers can change.
 # ============================================================================
 
-name: PP bisect full
+name: PP V3
 
 on:
-  push:
-    branches: [tmp/pp-bisect]
-
-permissions: {}
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 concurrency:
-  group: pp-bisect-${{ github.ref }}
+  group: ppv3-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:

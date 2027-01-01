@@ -7,11 +7,12 @@
 # the PR file list and labels, which only maintainers can change.
 # ============================================================================
 
-name: PP bisect noconc
+name: PP V2
 
 on:
-  push:
-    branches: [tmp/pp-bisect]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions: {}
 
