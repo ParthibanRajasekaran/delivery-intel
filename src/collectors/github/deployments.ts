@@ -5,19 +5,29 @@
 import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawDeployment, RawDeploymentStatus } from "../../domain/evidence.js";
+import type { CollectorResult, ErrorKind } from "../../domain/collection.js";
+import {
+  classifyError,
+  complete,
+  hasNextPage,
+  partial,
+  truncated,
+  unavailable,
+  unavailableAs,
+} from "./result.js";
 
 export async function collectDeployments(
   octokit: Octokit,
   id: RepoIdentifier,
   perPage = 100,
-): Promise<RawDeployment[]> {
+): Promise<CollectorResult<RawDeployment[]>> {
   try {
-    const { data } = await octokit.repos.listDeployments({
+    const { data, headers } = await octokit.repos.listDeployments({
       owner: id.owner,
       repo: id.repo,
       per_page: perPage,
     });
-    return data.map((d) => ({
+    const deployments: RawDeployment[] = data.map((d) => ({
       id: d.id,
       sha: d.sha,
       ref: d.ref,
@@ -26,8 +36,11 @@ export async function collectDeployments(
       updated_at: d.updated_at,
       description: d.description ?? null,
     }));
-  } catch {
-    return [];
+    return hasNextPage(headers)
+      ? truncated("deployments", deployments, deployments.length)
+      : complete("deployments", deployments, deployments.length);
+  } catch (err) {
+    return unavailable("deployments", [], err);
   }
 }
 
@@ -35,8 +48,10 @@ export async function collectDeploymentStatuses(
   octokit: Octokit,
   id: RepoIdentifier,
   deploymentIds: number[],
-): Promise<Map<number, RawDeploymentStatus[]>> {
+): Promise<CollectorResult<Map<number, RawDeploymentStatus[]>>> {
   const result = new Map<number, RawDeploymentStatus[]>();
+  let failures = 0;
+  let firstFailure: ErrorKind | undefined;
   // Fetch statuses for all deployments in parallel (max 20 concurrent)
   const chunks: number[][] = [];
   for (let i = 0; i < deploymentIds.length; i += 20) {
@@ -62,11 +77,19 @@ export async function collectDeploymentStatuses(
               created_at: s.created_at,
             })),
           );
-        } catch {
-          result.set(deploymentId, []);
+        } catch (err) {
+          failures += 1;
+          firstFailure ??= classifyError(err);
         }
       }),
     );
   }
-  return result;
+  const fetched = deploymentIds.length - failures;
+  if (failures === 0) {
+    return complete("deployments", result, fetched);
+  }
+  if (fetched === 0) {
+    return unavailableAs("deployments", result, firstFailure ?? "unknown");
+  }
+  return partial("deployments", result, firstFailure ?? "unknown", fetched, deploymentIds.length);
 }
