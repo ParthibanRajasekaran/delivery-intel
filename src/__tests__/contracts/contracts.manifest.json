@@ -1,0 +1,8 @@
+{
+  "comment": "Minimum number of tests each contract file must keep. A file cannot be emptied or skipped to make a gate pass.",
+  "minTests": {
+    "forbiddenTerms.test.ts": 7,
+    "repoOutput.test.ts": 2,
+    "manifest.test.ts": 3
+  }
+}

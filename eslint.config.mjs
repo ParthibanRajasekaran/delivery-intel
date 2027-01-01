@@ -5,6 +5,23 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+  },
+  {
+    // Tests must not be disabled or focused (no eslint-plugin-vitest needed).
+    files: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.object.name=/^(it|test|describe)$/][callee.property.name=/^(skip|only|todo)$/]",
+          message: "Do not skip, focus or stub tests. Fix or delete the test.",
+        },
+      ],
+    },
+  },
+  {
     rules: {
       // Enforce clean code
       "no-console": ["warn", { allow: ["warn", "error"] }],
