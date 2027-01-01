@@ -49,6 +49,10 @@ describe("protected paths policy", () => {
     expect(run([snap, f("docs/behaviour-changes.md")]).failures).toEqual([]);
   });
 
+  it("does not require a register row for a newly added snapshot", () => {
+    expect(run([f("src/__tests__/x/__snapshots__/new.snap", "added")]).failures).toEqual([]);
+  });
+
   it("requires a label to delete a test file", () => {
     const gone = f("src/__tests__/foo.test.ts", "removed");
     expect(run([gone]).failures).toHaveLength(1);

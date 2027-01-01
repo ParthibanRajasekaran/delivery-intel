@@ -42,7 +42,7 @@ export interface GithubStub {
   requests: RecordedRequest[];
   /** Number of requests whose path matched the given route key. */
   count(route: string): number;
-  /** Add or replace a route. Key is "METHOD /path/with/:params". */
+  /** Add or replace a route. Key is "METHOD /path/with/:params/and/*". First match wins. */
   route(key: string, handler: StubHandler | StubResponse): void;
   close(): Promise<void>;
 }
@@ -55,7 +55,11 @@ const DEFAULT_RATE_HEADERS = {
 
 function compile(key: string): { method: string; re: RegExp } {
   const [method, path] = key.split(" ");
-  const pattern = path.replace(/:[A-Za-z_]+/g, "[^/]+").replace(/\//g, "\\/");
+  const pattern = path
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/:[A-Za-z_]+/g, "[^/]+")
+    .replace(/\*/g, ".*")
+    .replace(/\//g, "\\/");
   return { method, re: new RegExp(`^${pattern}$`) };
 }
 

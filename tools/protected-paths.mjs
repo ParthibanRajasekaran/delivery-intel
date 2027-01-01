@@ -32,7 +32,10 @@ export function evaluate(files, labels, config) {
     }
   }
 
-  const snaps = files.filter((f) => f.filename.includes(config.snapshotPathFragment));
+  // New snapshots record behaviour for the first time; only edits and deletions change it.
+  const snaps = files.filter(
+    (f) => f.filename.includes(config.snapshotPathFragment) && f.status !== "added",
+  );
   if (snaps.length && !files.some((f) => f.filename === config.registerPath)) {
     failures.push(
       `snapshots: ${snaps.length} snapshot file(s) changed without a row in ${config.registerPath}. ` +

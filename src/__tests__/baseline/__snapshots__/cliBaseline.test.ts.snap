@@ -1,0 +1,347 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CLI baseline at v1.8.6 > classic-all-forbidden: o/r --json [forbidden] 1`] = `
+{
+  "exit": 1,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/deployments?per_page=50 - 403 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "firstLine": null,
+    "kind": "empty",
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > classic-fail-below-high: o/r --json --fail-below 90 [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": null,
+    "score": 42,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "doraMetrics",
+      "fetchedAt",
+      "overallScore",
+      "repo",
+      "suggestions",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > classic-json: o/r --json [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": null,
+    "score": 42,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "doraMetrics",
+      "fetchedAt",
+      "overallScore",
+      "repo",
+      "suggestions",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > help: --help [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": null,
+  "stdout": {
+    "firstLine": "delivery-intel v<version>",
+    "kind": "text",
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > invalid-slug: not-a-repo --v2 --json [empty] 1`] = `
+{
+  "exit": 1,
+  "files": [],
+  "stderrFirstLine": "Error: Invalid repository: "not-a-repo". Use "owner/repo" or a GitHub URL.",
+  "stdout": {
+    "firstLine": null,
+    "kind": "empty",
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > no-args: (no arguments) [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": null,
+  "stdout": {
+    "firstLine": "delivery-intel v<version>",
+    "kind": "text",
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > unknown-flag: o/r --v2 --json --frobnicate [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > v2-all-forbidden: o/r --v2 --json [forbidden] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/deployments?per_page=100 - 403 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > v2-block: o/r --v2 --json --block --fail-below 10 [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > v2-fail-below-high: o/r --v2 --json --fail-below 90 [empty] 1`] = `
+{
+  "exit": 2,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > v2-fail-below-low: o/r --v2 --json --fail-below 10 [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > v2-json: o/r --v2 --json --no-spinner [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > v2-pr-comment: o/r --v2 --json --pr-comment [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [
+    "delivery-intel-pr-comment.md",
+  ],
+  "stderrFirstLine": "GET /repos/o/r/contents/package.json - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > v2-repo-missing: o/r --v2 --json [missing] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": "GET /repos/o/r/deployments?per_page=100 - 404 with id UNKNOWN in <n>ms",
+  "stdout": {
+    "kind": "json",
+    "schemaVersion": 2,
+    "score": 50,
+    "topLevelKeys": [
+      "dailyDeployments",
+      "fetchedAt",
+      "fixPacks",
+      "forensics",
+      "metrics",
+      "policy",
+      "recommendations",
+      "repo",
+      "repoProfile",
+      "scannedManifests",
+      "schemaVersion",
+      "scorecard",
+      "scores",
+      "verdict",
+      "vulnerabilities",
+    ],
+  },
+}
+`;
+
+exports[`CLI baseline at v1.8.6 > version: --version [empty] 1`] = `
+{
+  "exit": 0,
+  "files": [],
+  "stderrFirstLine": null,
+  "stdout": {
+    "firstLine": "<version>",
+    "kind": "text",
+  },
+}
+`;
