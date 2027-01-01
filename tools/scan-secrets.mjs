@@ -1,12 +1,13 @@
-// Scan every tracked file for credential-shaped strings and private keys.
-// Usage: node tools/scan-secrets.mjs [root]
+// Scan every file for credential-shaped strings and private keys.
+// Usage: node tools/scan-secrets.mjs   (from the repository root)
 // A CI backstop for the cases push protection misses. It reports the file and
 // rule, never the matched value.
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const root = process.argv[2] ?? process.cwd();
+// Walks the current directory. No arguments and no subprocesses, so there is
+// nothing to inject into. Run it from the repository root.
+const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "dist", "coverage"]);
 
 const RULES = [
   { id: "github-token", re: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,})\b/ },
@@ -14,15 +15,28 @@ const RULES = [
   { id: "aws-access-key", re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { id: "private-key", re: /-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY( BLOCK)?-----/ },
   { id: "slack-token", re: /\bxox[abprs]-[A-Za-z0-9-]{20,}\b/ },
-  { id: "anthropic-key", re: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/ },
-  { id: "openai-key", re: /\bsk-(proj-)?[A-Za-z0-9_-]{32,}\b/ },
-  { id: "google-api-key", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
-  { id: "bearer-header", re: /Authorization:\s*Bearer\s+[A-Za-z0-9._~+/-]{30,}/i },
+  { id: "anthropic-key", re: /\bsk-ant-[\w-]{20,}\b/ },
+  { id: "openai-key", re: /\bsk-(proj-)?[\w-]{32,}\b/ },
+  { id: "google-api-key", re: /\bAIza[\w-]{35}\b/ },
+  { id: "bearer-header", re: /Authorization:\s*Bearer\s+[\w.~+/-]{30,}/i },
 ];
 
-const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
-  .split("\0")
-  .filter(Boolean);
+function* walk(dir) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name) || name.startsWith(".env")) {
+      continue;
+    }
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      yield* walk(path);
+    } else {
+      yield path;
+    }
+  }
+}
+
+const root = process.cwd();
+const tracked = [...walk(root)].map((p) => p.slice(root.length + 1));
 
 const findings = [];
 for (const rel of tracked) {

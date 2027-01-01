@@ -11,12 +11,10 @@ const scanner = resolve(__dirname, "../../tools/scan-secrets.mjs");
 function scan(files: Record<string, string>): { code: number; err: string } {
   const dir = mkdtempSync(join(tmpdir(), "secrets-"));
   try {
-    execFileSync("git", ["init", "-q"], { cwd: dir });
     for (const [name, content] of Object.entries(files)) {
       writeFileSync(join(dir, name), content);
     }
-    execFileSync("git", ["add", "-A"], { cwd: dir });
-    execFileSync(process.execPath, [scanner, dir], { stdio: "pipe" });
+    execFileSync(process.execPath, [scanner], { cwd: dir, stdio: "pipe" });
     return { code: 0, err: "" };
   } catch (e) {
     const x = e as { status: number; stderr: Buffer };
