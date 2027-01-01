@@ -107,20 +107,21 @@ async function collectEvidence(
   octokit: ReturnType<typeof createOctokit>,
 ): Promise<RawEvidenceBag> {
   // Fetch deployments first (need IDs to fetch statuses)
-  const deployments = await collectDeployments(octokit, id, 100);
+  const deploymentsResult = await collectDeployments(octokit, id, 100);
+  const deployments = deploymentsResult.data;
   const deploymentIds = deployments.map((d) => d.id);
 
   // Fetch everything else in parallel
   const [
-    deploymentStatuses,
-    workflowRuns,
-    pullRequests,
+    deploymentStatusesResult,
+    workflowRunsResult,
+    pullRequestsResult,
     commits,
     manifestFiles,
     releases,
     issues,
     contributors,
-    branchProtection,
+    branchProtectionResult,
   ] = await Promise.all([
     collectDeploymentStatuses(octokit, id, deploymentIds),
     collectWorkflowRuns(octokit, id, 100),
@@ -135,15 +136,15 @@ async function collectEvidence(
 
   return {
     deployments,
-    deploymentStatuses,
-    workflowRuns,
-    pullRequests,
+    deploymentStatuses: deploymentStatusesResult.data,
+    workflowRuns: workflowRunsResult.data,
+    pullRequests: pullRequestsResult.data,
     manifestFiles,
     commits,
     releases,
     issues,
     contributors,
-    branchProtection,
+    branchProtection: branchProtectionResult.data,
   };
 }
 
