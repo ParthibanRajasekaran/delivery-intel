@@ -1,12 +1,11 @@
 // Coverage ratchet: coverage may rise, never fall.
 //
-//   node tools/coverage-ratchet.mjs check  [--base-baseline <file>] [--base-ref <ref>]
+//   node tools/coverage-ratchet.mjs check  [--base-baseline <file>] [--new-files <file>]
 //   node tools/coverage-ratchet.mjs update
 //
 // Reads coverage/coverage-summary.json (vitest json-summary) and
 // coverage-baseline.json. In CI the script and --base-baseline come from the
 // base branch, so a PR cannot lower its own floor.
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -136,15 +135,14 @@ function main() {
     console.log("note: no baseline on the base branch yet; skipping the lowered-floor check");
   }
 
-  let newFiles = [];
-  const baseRef = arg("--base-ref");
-  if (baseRef) {
-    newFiles = execFileSync("git", ["diff", "--name-only", "--diff-filter=A", baseRef, "HEAD"], {
-      encoding: "utf8",
-    })
-      .split("\n")
-      .filter((f) => /^src\/.*\.tsx?$/.test(f) && !/__tests__|\.test\./.test(f));
-  }
+  // Files added by the PR, one path per line, computed by the workflow with git.
+  const newFilesPath = arg("--new-files");
+  const newFiles =
+    newFilesPath && existsSync(newFilesPath)
+      ? readFileSync(newFilesPath, "utf8")
+          .split("\n")
+          .filter((f) => /^src\/.*\.tsx?$/.test(f) && !/__tests__|\.test\./.test(f))
+      : [];
   const failures = evaluate({
     summary,
     baseline,

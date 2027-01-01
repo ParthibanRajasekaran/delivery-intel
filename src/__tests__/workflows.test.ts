@@ -43,6 +43,13 @@ describe("workflows", () => {
     );
   });
 
+  it.each(files)("%s installs dependencies without running lifecycle scripts", (f) => {
+    const installs = [...read(f).matchAll(/npm ci[^\n]*/g)].map((m) => m[0]);
+    for (const line of installs) {
+      expect(line, `${f}: "${line}" must use --ignore-scripts`).toContain("--ignore-scripts");
+    }
+  });
+
   it.each(files)("%s checkouts do not persist credentials", (f) => {
     const s = read(f);
     const checkouts = (s.match(/uses:\s*actions\/checkout@/g) ?? []).length;

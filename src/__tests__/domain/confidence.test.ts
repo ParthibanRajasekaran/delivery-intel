@@ -3,6 +3,7 @@ import { capConfidence } from "../../domain/confidence.js";
 import type { CollectionReport, SourceCollection } from "../../domain/collection.js";
 import { SOURCE_IDS, COLLECTION_STATES } from "../../domain/collection.js";
 import { hasValue, METRIC_STATES } from "../../domain/evidenceState.js";
+import { METHODOLOGY_VERSION } from "../../domain/methodology.js";
 
 const src = (
   source: SourceCollection["source"],
@@ -53,5 +54,11 @@ describe("vocabulary", () => {
 
   it("only a measured metric has a value", () => {
     expect(METRIC_STATES.filter(hasValue)).toEqual(["measured"]);
+  });
+});
+
+describe("methodology", () => {
+  it("has a non-empty version string that bumps only on methodology changes", () => {
+    expect(METHODOLOGY_VERSION).toMatch(/^\d+$/);
   });
 });

@@ -43,7 +43,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
 
       - name: Build CLI
         run: npm run build:cli

@@ -36,7 +36,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       - run: npm run lint
 
   # ── Type Check ────────────────────────────────────────────────────────────
@@ -55,7 +55,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       - run: npm run typecheck
 
   # ── Architecture boundaries ───────────────────────────────────────────────
@@ -74,7 +74,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       - run: npm run arch
       - run: npm run scan:fixtures
 
@@ -94,7 +94,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       - run: npm run test:coverage
 
       # The ratchet script and the base floors come from the base branch, so a
@@ -108,7 +108,8 @@ jobs:
             git fetch --no-tags --depth=1 origin "$BASE_REF"
             if git show "origin/$BASE_REF:tools/coverage-ratchet.mjs" > "$RUNNER_TEMP/ratchet.mjs" 2>/dev/null; then
               git show "origin/$BASE_REF:coverage-baseline.json" > "$RUNNER_TEMP/base-baseline.json" 2>/dev/null || true
-              node "$RUNNER_TEMP/ratchet.mjs" check --base-baseline "$RUNNER_TEMP/base-baseline.json" --base-ref "origin/$BASE_REF"
+              git diff --name-only --diff-filter=A "origin/$BASE_REF" HEAD > "$RUNNER_TEMP/new-files.txt"
+              node "$RUNNER_TEMP/ratchet.mjs" check --base-baseline "$RUNNER_TEMP/base-baseline.json" --new-files "$RUNNER_TEMP/new-files.txt"
             else
               echo "No ratchet on the base branch yet; using the one in this PR."
               node tools/coverage-ratchet.mjs check
@@ -142,7 +143,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
 
       - name: Build dashboard
         run: npm run build
@@ -182,7 +183,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       - run: npm audit --audit-level=high --omit=dev
 
       - name: Audit development and dashboard dependencies (advisory)
@@ -205,7 +206,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
       - run: npm run format:check
 
   contribution-gate:

@@ -35,7 +35,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci --legacy-peer-deps --ignore-scripts
 
       # Run tests with coverage (json-summary reporter produces coverage-summary.json)
       - name: Run tests with coverage
