@@ -1,6 +1,6 @@
 // Protected-path policy for pull requests.
 // Pure logic in evaluate(); the CLI at the bottom talks to the GitHub API.
-// Runs from the base branch in CI (pull_request_target), never from PR code.
+// Runs from the base branch in CI, downloaded from the default branch, never from PR code.
 
 /**
  * @param {{filename:string,status:string}[]} files

@@ -1,16 +1,20 @@
 # ============================================================================
 # Protected paths
 # ============================================================================
-# Runs from the base branch (pull_request_target). It checks out nothing from
-# the pull request and not even the repository: it downloads the two policy
-# files from the default branch through the API and runs them. It decides from
-# the PR file list and labels, which only maintainers can change.
+# Runs on pull_request. pull_request_target cannot start in this repository
+# (every run ended in startup_failure, even a one-line probe), so this uses the
+# plain trigger instead. It still checks out nothing from the pull request and
+# not even the repository: it downloads the two policy files from the default
+# branch through the API and runs them, so a PR cannot edit the rules it is
+# judged by. It decides from the PR file list and labels, which only
+# maintainers can change. Add this check to the ruleset as required, so a PR
+# that deletes or edits this workflow is blocked by the missing check.
 # ============================================================================
 
 name: Protected paths
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
