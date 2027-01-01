@@ -1,0 +1,25 @@
+# Temporary diagnostic for a startup failure. Removed in the next change.
+name: PP dbg C concurrency
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: ppdbg-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: PP dbg C concurrency
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Echo
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: echo "pull_request_target probe c ran for PR $PR"
