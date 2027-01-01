@@ -97,6 +97,26 @@ jobs:
       - run: npm ci --legacy-peer-deps
       - run: npm run test:coverage
 
+      # The ratchet script and the base floors come from the base branch, so a
+      # pull request cannot lower its own bar.
+      - name: Coverage ratchet
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            if git show "origin/$BASE_REF:tools/coverage-ratchet.mjs" > "$RUNNER_TEMP/ratchet.mjs" 2>/dev/null; then
+              git show "origin/$BASE_REF:coverage-baseline.json" > "$RUNNER_TEMP/base-baseline.json" 2>/dev/null || true
+              node "$RUNNER_TEMP/ratchet.mjs" check --base-baseline "$RUNNER_TEMP/base-baseline.json" --base-ref "origin/$BASE_REF"
+            else
+              echo "No ratchet on the base branch yet; using the one in this PR."
+              node tools/coverage-ratchet.mjs check
+            fi
+          else
+            node tools/coverage-ratchet.mjs check
+          fi
+
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

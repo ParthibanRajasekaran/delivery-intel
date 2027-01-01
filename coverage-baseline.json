@@ -1,0 +1,11 @@
+{
+  "comment": "Coverage floors. Only tools/coverage-ratchet.mjs update should edit this.",
+  "floors": {
+    "statements": 81.87,
+    "branches": 70.51,
+    "functions": 84.92,
+    "lines": 81.42
+  },
+  "ignoreComments": 0,
+  "files": 72
+}
