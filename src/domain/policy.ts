@@ -12,7 +12,7 @@
 // ============================================================================
 
 import type { MetricSuite } from "./metrics.js";
-import type { DependencyVulnerability } from "../cli/analyzer.js";
+import type { DependencyVulnerability } from "./vulnerability.js";
 import type { ScoreBreakdown } from "./scoring.js";
 
 export type PolicySeverity = "blocking" | "warning" | "info";

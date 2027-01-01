@@ -11,7 +11,7 @@
 import type { MetricSuite } from "../domain/metrics.js";
 import type { ScoreBreakdown, ScoreComponent } from "../domain/scoring.js";
 import { tierToScore, confidenceMultiplier, aggregateConfidence } from "../domain/scoring.js";
-import type { DependencyVulnerability } from "../cli/analyzer.js";
+import type { DependencyVulnerability } from "../domain/vulnerability.js";
 
 function buildComponent(
   name: string,

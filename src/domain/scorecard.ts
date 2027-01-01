@@ -17,7 +17,7 @@
 
 import type { MetricSuite, MetricConfidence } from "./metrics.js";
 import type { ScoreBreakdown } from "./scoring.js";
-import type { DependencyVulnerability } from "../cli/analyzer.js";
+import type { DependencyVulnerability } from "./vulnerability.js";
 import { toLetterGrade } from "./policy.js";
 
 // ---------------------------------------------------------------------------

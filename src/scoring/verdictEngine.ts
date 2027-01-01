@@ -17,7 +17,7 @@ import type {
   TrustLevel,
 } from "../domain/forensics.js";
 import { MODE_SIGNAL_WEIGHTS } from "../domain/forensics.js";
-import type { DependencyVulnerability } from "../types/index.js";
+import type { DependencyVulnerability } from "../domain/vulnerability.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
