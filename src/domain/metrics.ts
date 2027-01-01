@@ -70,11 +70,7 @@ export interface DeploymentFrequencyValue {
   deploymentsPerWeek: number;
   /** Which signal was used as the primary evidence. */
   signalType:
-    | "deployment_statuses"
-    | "deployments_api"
-    | "workflow_runs"
-    | "merged_prs"
-    | "insufficient";
+    "deployment_statuses" | "deployments_api" | "workflow_runs" | "merged_prs" | "insufficient";
 }
 
 export interface ChangeLeadTimeValue {

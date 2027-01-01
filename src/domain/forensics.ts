@@ -51,12 +51,7 @@ export interface ForensicSignal {
 // ---------------------------------------------------------------------------
 
 export type VerdictCategory =
-  | "exemplary"
-  | "fast-but-fragile"
-  | "reliable-but-slow"
-  | "improving"
-  | "unstable"
-  | "unknown";
+  "exemplary" | "fast-but-fragile" | "reliable-but-slow" | "improving" | "unstable" | "unknown";
 
 export interface RepoVerdict {
   category: VerdictCategory;
