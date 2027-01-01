@@ -31,3 +31,7 @@ A report with signalType merged_prs, sampleSize 27 and windowDays 308 yields 27 
 ## Documentation
 
 https://github.com/ParthibanRajasekaran/delivery-intel
+
+## Independent portability check
+
+[ORCHNES CLI 0.3.0 reproduction (1 January 2027)](https://gist.github.com/orchnes/6ca3e4afeaf3012168c9f1c14ef84ca2) records an AI-assisted third-party structural check of the pinned review skill: validation, disposable installation and ZIP export preserved all ten files across the two evaluated skills. The offline metric interpretation controls distinguish missing observations from confirmed zero. This is not evidence of native agent execution, production adoption or OCR validation.
