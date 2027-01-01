@@ -2,6 +2,9 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 
+// Tests must not depend on the machine time zone (flaky-test policy).
+process.env.TZ = "UTC";
+
 export default defineConfig({
   plugins: [react()],
   test: {

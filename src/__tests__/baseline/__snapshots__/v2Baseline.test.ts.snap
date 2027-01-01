@@ -399,7 +399,7 @@ FIX PACKS  (1 available)
      Effort: low   Impact: trustworthiness
      Artifacts: .github/workflows/deploy-with-tracking.yml
 
-  Fetched at 28/12/2026, 00:00:00  ·  Schema v2
+  Fetched at <time>  ·  Schema v2
   npx delivery-intel fixture-org/empty-repo --json  for full evidence
 "
 `;
@@ -861,7 +861,7 @@ FIX FIRST
      Median 48h to recover from a failed deployment. DORA Elite is < 1h.
      → Implement one-click rollback to the previous successful deployment.
 
-  Fetched at 28/12/2026, 00:00:00  ·  Schema v2
+  Fetched at <time>  ·  Schema v2
   npx delivery-intel fixture-org/endpoints-403 --json  for full evidence
 "
 `;
@@ -1394,7 +1394,7 @@ FIX FIRST
      Median 54h to recover from a failed deployment. DORA Elite is < 1h.
      → Implement one-click rollback to the previous successful deployment.
 
-  Fetched at 28/12/2026, 00:00:00  ·  Schema v2
+  Fetched at <time>  ·  Schema v2
   npx delivery-intel fixture-org/healthy-oss --json  for full evidence
 "
 `;
@@ -1962,7 +1962,7 @@ FIX FIRST
      Median 30h to recover from a failed deployment. DORA Elite is < 1h.
      → Implement one-click rollback to the previous successful deployment.
 
-  Fetched at 28/12/2026, 00:00:00  ·  Schema v2
+  Fetched at <time>  ·  Schema v2
   npx delivery-intel fixture-org/no-deployments --json  for full evidence
 "
 `;
@@ -2415,7 +2415,7 @@ SCORECARD
   ✓ Stability Health     ✓ Operational Maturity
   Delivery confidence: medium   Delivery score: 79/100
 
-  Fetched at 28/12/2026, 00:00:00  ·  Schema v2
+  Fetched at <time>  ·  Schema v2
   npx delivery-intel fixture-org/statuses-403 --json  for full evidence
 "
 `;
@@ -2842,7 +2842,7 @@ FIX PACKS  (1 available)
      Effort: low   Impact: trustworthiness
      Artifacts: .github/workflows/deploy-with-tracking.yml
 
-  Fetched at 28/12/2026, 00:00:00  ·  Schema v2
+  Fetched at <time>  ·  Schema v2
   npx delivery-intel fixture-org/tiny-repo --json  for full evidence
 "
 `;

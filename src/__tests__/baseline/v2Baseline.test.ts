@@ -66,7 +66,11 @@ describe("v2 baseline at v1.8.6", () => {
         expect(result.fetchedAt).toBe(BASELINE_NOW);
         expect(JSON.stringify({ ...result, policy }, null, 2)).toMatchSnapshot("json");
         expect(renderPRComment(result, policy)).toMatchSnapshot("pr-comment");
-        expect(renderVerdict(result, policy).replace(ANSI, "")).toMatchSnapshot("verdict");
+        // The renderer prints the fetch time in the machine locale; keep the snapshot host-independent.
+        const verdict = renderVerdict(result, policy)
+          .replace(ANSI, "")
+          .replace(/Fetched at .*?( {2}·)/, "Fetched at <time>$1");
+        expect(verdict).toMatchSnapshot("verdict");
 
         // Request budget today, so later pagination work shows up as a diff.
         expect({ github: fake.calls, osv: osvCalls.length }).toMatchSnapshot("requests");
