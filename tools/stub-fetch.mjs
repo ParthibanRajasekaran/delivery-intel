@@ -1,7 +1,9 @@
 // Preload: send fetch() calls for GitHub and OSV to a local stub.
 // Usage: DELIVERY_INTEL_STUB_URL=http://127.0.0.1:PORT node --import ./tools/stub-fetch.mjs ...
 const stub = process.env.DELIVERY_INTEL_STUB_URL;
-if (!stub) throw new Error("stub-fetch: DELIVERY_INTEL_STUB_URL is not set");
+if (!stub) {
+  throw new Error("stub-fetch: DELIVERY_INTEL_STUB_URL is not set");
+}
 const target = new URL(stub);
 const hosts = new Set(["api.github.com", "api.osv.dev"]);
 const realFetch = globalThis.fetch;

@@ -39,6 +39,20 @@ export default tseslint.config(
     },
   },
   {
+    // Standalone Node scripts
+    files: ["tools/**/*.mjs"],
+    rules: { "no-console": "off" },
+    languageOptions: {
+      globals: {
+        process: "readonly",
+        console: "readonly",
+        fetch: "readonly",
+        URL: "readonly",
+        Request: "readonly",
+      },
+    },
+  },
+  {
     // CLI files — allow console usage
     files: ["src/cli/**/*.ts"],
     rules: {
@@ -55,8 +69,6 @@ export default tseslint.config(
       "*.config.mjs",
       ".dependency-cruiser.cjs",
       "tools/egress-guard.cjs",
-      "tools/stub-fetch.mjs",
-      "tools/scan-fixtures.mjs",
     ],
   },
 );

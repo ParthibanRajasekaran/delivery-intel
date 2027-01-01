@@ -23,6 +23,7 @@ const CHECKS = [
     re: /[\u202A-\u202E\u2066-\u2069]/,
     why: "contains a bidirectional control character",
   },
+  // eslint-disable-next-line no-control-regex -- detecting ANSI escapes is the point
   { id: "ansi", re: /\u001b\[/, why: "contains an ANSI escape sequence" },
 ];
 
@@ -33,21 +34,30 @@ function isFixturePath(rel) {
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (SKIP.has(name)) continue;
+    if (SKIP.has(name)) {
+      continue;
+    }
     const p = join(dir, name);
     const s = statSync(p);
-    if (s.isDirectory()) yield* walk(p);
-    else yield p;
+    if (s.isDirectory()) {
+      yield* walk(p);
+    } else {
+      yield p;
+    }
   }
 }
 
 const findings = [];
 for (const file of walk(root)) {
   const rel = relative(root, file);
-  if (!isFixturePath(rel)) continue;
+  if (!isFixturePath(rel)) {
+    continue;
+  }
   const text = readFileSync(file, "utf8");
   for (const c of CHECKS) {
-    if (c.re.test(text)) findings.push({ rel, c });
+    if (c.re.test(text)) {
+      findings.push({ rel, c });
+    }
   }
 }
 
@@ -58,5 +68,7 @@ for (const { rel, c } of findings) {
       "  or build the value at runtime from src/__tests__/support/hostileText.ts.",
   );
 }
-if (findings.length) process.exit(1);
+if (findings.length) {
+  process.exit(1);
+}
 console.log("scan-fixtures: no findings");
