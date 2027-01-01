@@ -70,7 +70,10 @@ describe("observation rate", () => {
   });
 
   it("rejects malformed occurrence identities and times rather than manufacturing zero", () => {
-    for (const invalid of [{ id: 0, atMs: startMs }, { id: 1, atMs: NaN }]) {
+    for (const invalid of [
+      { id: 0, atMs: startMs },
+      { id: 1, atMs: NaN },
+    ]) {
       assert.deepEqual(computeObservationRate([invalid], window, complete, true), unknown);
     }
   });
