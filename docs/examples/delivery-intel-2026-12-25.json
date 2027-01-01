@@ -763,7 +763,7 @@
       "id": "maintainer-concentration",
       "title": "High maintainer concentration",
       "severity": "warning",
-      "evidence": "Top contributor (ParthibanRajasekaran) owns 84% of 115 commits. 2 total contributors",
+      "evidence": "One author accounts for 84% of 115 commits. 2 total contributors",
       "metric": 84,
       "threshold": 70,
       "recommendation": "Distribute ownership through CODEOWNERS, pair programming, and documented contribution guides"

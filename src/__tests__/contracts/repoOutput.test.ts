@@ -7,8 +7,8 @@
 //
 // KNOWN_VIOLATIONS is a ratchet. It lists what the product emits today. The
 // test passes while the actual set equals the list, and fails when it grows
-// (a new leak) or shrinks (a fix that forgot to update the list). R1-01 is
-// expected to empty it.
+// (a new leak) or shrinks (a fix that forgot to update the list). R1-01
+// emptied it, so any entry now is a new leak.
 // ============================================================================
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -33,13 +33,8 @@ import { DEFAULT_THRESHOLDS, evaluatePolicies } from "../../domain/policy";
 /** Logins present in the synthetic fixtures. None may reach any output. */
 const FIXTURE_LOGINS = ["contributor-a", "contributor-b", "contributor-c"];
 
-/** What the product emits today. R1-01 removes these. Format: scenario/surface/rule:detail */
-const KNOWN_VIOLATIONS: readonly string[] = [
-  "healthy-oss/json/phrase:top contributor",
-  "healthy-oss/json/value:contributor-a",
-  "healthy-oss/terminal/phrase:top contributor",
-  "healthy-oss/terminal/value:contributor-a",
-];
+/** What the product emits today. Empty since R1-01; it must stay empty. Format: scenario/surface/rule:detail */
+const KNOWN_VIOLATIONS: readonly string[] = [];
 
 describe("no per-person data in repo output", () => {
   const realFetch = globalThis.fetch;

@@ -32,4 +32,8 @@ Every change to recorded behaviour is listed here before it ships. CI requires a
 
 ## Recorded changes
 
-None yet. The baseline in `src/__tests__/baseline/` records v1.8.6.
+The baseline in `src/__tests__/baseline/` records v1.8.6.
+
+| ID  | Release | What changes                                                                                                                                                                              | Who notices                           | Approval |
+| --- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- |
+| C13 | 1.9     | The maintainer-concentration evidence no longer names the top committer. "Top contributor (login) owns 71% of 170 commits" becomes "One author accounts for 71% of 170 commits". Severity, metric and threshold are unchanged. | Humans reading reports, LLM prompts |          |
