@@ -90,12 +90,6 @@ describe("synthetic delivery evidence benchmark", () => {
     expect(fallback.isInferred).toBe(true);
     // Fixed 14-day reference: 3 deployments / 2 weeks versus 6 merges / 2 weeks.
     // Current engine uses event span, not that fixed observation window (#81).
-    console.table([
-      { method: "14-day reference: deployments", rate: 1.5 },
-      { method: "14-day reference: merges (not deployments)", rate: 3 },
-      { method: "engine: deployment event span", rate: primary.value?.deploymentsPerWeek },
-      { method: "engine: merge event span", rate: fallback.value?.deploymentsPerWeek },
-    ]);
   });
 
   it("does not call fast PR flow commit-to-production lead time", () => {
@@ -112,6 +106,40 @@ describe("synthetic delivery evidence benchmark", () => {
       primarySignal: "pr_flow",
     });
     expect(fallback.confidence).toBe("low");
+  });
+
+  it("distinguishes a deployed head from the commits included in its batch", () => {
+    // Three pairs: an earlier change at t=0 and the head at t=24, deployed at t=48.
+    // A graph-aware reference would see [48, 24] hours per batch, with median 36h.
+    // The current normalized event contract has no ancestry edges.
+    const events: EvidenceEvent[] = Array.from({ length: 3 }, (_, i) => {
+      const base = i * 72;
+      const head = sha(100 + i);
+      return [
+        { type: "CommitObserved", at: at(base), sha: sha(200 + i), message: "Earlier change" },
+        { type: "CommitObserved", at: at(base + 24), sha: head, message: "Batch head" },
+        {
+          type: "DeploymentObserved",
+          at: at(base + 47),
+          deploymentId: i + 1,
+          environment: "production",
+          ref: "main",
+          sha: head,
+        },
+        {
+          type: "DeploymentStatusObserved",
+          at: at(base + 48),
+          deploymentId: i + 1,
+          environment: "production",
+          state: "success",
+        },
+      ] satisfies EvidenceEvent[];
+    }).flat();
+    const result = computeChangeLeadTime(events, full);
+    expect(result.value?.commitToDeployMedianHours).toBe(24);
+    expect(result.coverage.sampleSize).toBe(3);
+    // Not equivalent to the six-commit reference population (36h median).
+    expect(result.value?.commitToDeployMedianHours).not.toBe(36);
   });
 
   it("does not count a failed CI run as a failed production deployment", () => {

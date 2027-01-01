@@ -30,7 +30,10 @@ tracks the observation-window contract. Deployment status failures are not neces
 production incidents requiring remediation, so that status-derived rate is not an
 independent measure of incident impact. A single status can miss batch contents, and
 the current lead-time sample uses the referenced commit rather than every commit
-included in a deployed change. The four tests do not exercise API collection failures,
+included in a deployed change. A three-batch test demonstrates this explicitly: each
+batch has two commits deployed 48 and 24 hours after commit, so the graph-aware
+reference median is 36 hours over six commits; the engine sees a 24-hour median over
+three referenced heads. This limitation is not a claim of correctness for all commits. The five tests do not exercise API collection failures,
 production attribution, paging, or real incident timelines.
 
 ## Invitation to evaluate
