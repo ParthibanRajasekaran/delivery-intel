@@ -56,10 +56,15 @@ export function evaluate(files, labels, config) {
   return { failures, notes };
 }
 
-async function main() {
+/**
+ * Reads the pull request this CI run is for: its changed files, and the live
+ * labels, body and author (live, so a re-run sees edits made after the event).
+ * Shared with pr-scope.mjs.
+ */
+export async function loadPullRequest() {
   const { readFileSync } = await import("node:fs");
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-  const pr = event.pull_request;
+  const number = event.pull_request.number;
   const repo = process.env.GITHUB_REPOSITORY;
   const headers = {
     authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
@@ -68,7 +73,7 @@ async function main() {
   const files = [];
   for (let page = 1; ; page++) {
     const res = await fetch(
-      `https://api.github.com/repos/${repo}/pulls/${pr.number}/files?per_page=100&page=${page}`,
+      `https://api.github.com/repos/${repo}/pulls/${number}/files?per_page=100&page=${page}`,
       { headers },
     );
     if (!res.ok) {
@@ -80,9 +85,20 @@ async function main() {
       break;
     }
   }
-  // Labels come from the live PR, not the event payload, so a re-run sees the current state.
-  const live = await fetch(`https://api.github.com/repos/${repo}/pulls/${pr.number}`, { headers });
-  const labels = (await live.json()).labels.map((l) => l.name);
+  const live = await (
+    await fetch(`https://api.github.com/repos/${repo}/pulls/${number}`, { headers })
+  ).json();
+  return {
+    files,
+    labels: live.labels.map((l) => l.name),
+    body: live.body ?? "",
+    author: live.user?.login ?? "",
+  };
+}
+
+async function main() {
+  const { readFileSync } = await import("node:fs");
+  const { files, labels } = await loadPullRequest();
   const config = JSON.parse(
     readFileSync(new URL("./protected-paths.json", import.meta.url), "utf8"),
   );

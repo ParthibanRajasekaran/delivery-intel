@@ -6,6 +6,8 @@
 // then checks the declaration against the files the PR really changes, and
 // enforces what each area owes (code changes travel with a test change).
 
+import { loadPullRequest } from "./protected-paths.mjs";
+
 const isTest = (name, config) => config.testPaths.some((p) => name.startsWith(p));
 
 /** First matching area wins, so order in the JSON matters. */
@@ -19,7 +21,7 @@ export function classify(filename, config) {
 export function declaredLabels(body) {
   const ticked = [];
   for (const line of String(body ?? "").split(/\r?\n/)) {
-    const m = /^\s*[-*]\s+\[[xX]\]\s+(.+?)\s*$/.exec(line);
+    const m = /^[-*]\s+\[[xX]\]\s+(.+)$/.exec(line.trim());
     if (m) {
       ticked.push(m[1].toLowerCase());
     }
@@ -27,57 +29,46 @@ export function declaredLabels(body) {
   return ticked;
 }
 
-/**
- * @param {{files:{filename:string,status:string}[], labels:string[], body:string, author:string}} pr
- * @param {object} config parsed tools/pr-scope.json
- * @returns {{failures:string[], notes:string[], detected:string[]}}
- */
-export function evaluate(pr, config) {
+function checkDeclaration(pr, config, touched, detected) {
   const failures = [];
   const notes = [];
-  const touched = new Map();
-  for (const f of pr.files) {
-    const area = classify(f.filename, config);
-    if (area) {
-      touched.set(area.id, [...(touched.get(area.id) ?? []), f]);
-    }
+  if ((pr.author ?? "").endsWith("[bot]")) {
+    return { failures, notes };
   }
-  const detected = config.areas.filter((a) => touched.has(a.id));
-
-  const isBot = /\[bot\]$/.test(pr.author ?? "");
   const ticked = declaredLabels(pr.body);
   const declared = config.areas.filter((a) => ticked.includes(a.label.toLowerCase()));
-  const declaredAny = declared.length > 0 || ticked.some((t) => t.startsWith("no code change"));
-
-  if (!isBot) {
-    if (!declaredAny) {
-      failures.push(
-        'scope: the description does not declare a scope. Tick at least one box under "Scope" ' +
-          "in the pull request template.",
-      );
-    } else {
-      const missing = detected.filter((a) => a.declare && !declared.includes(a));
-      for (const a of missing) {
-        failures.push(
-          `scope: this PR changes ${a.id} files (${touched
-            .get(a.id)
-            .map((f) => f.filename)
-            .slice(0, 3)
-            .join(", ")}) but the description does not tick "${a.label}".`,
-        );
-      }
-      for (const a of declared.filter((d) => d.declare && !touched.has(d.id))) {
-        notes.push(`scope: "${a.label}" is ticked but no such file changed`);
-      }
-    }
+  if (declared.length === 0 && !ticked.some((t) => t.startsWith("no code change"))) {
+    failures.push(
+      'scope: the description does not declare a scope. Tick at least one box under "Scope" ' +
+        "in the pull request template.",
+    );
+    return { failures, notes };
   }
+  for (const a of detected.filter((d) => d.declare && !declared.includes(d))) {
+    const names = touched
+      .get(a.id)
+      .map((f) => f.filename)
+      .slice(0, 3)
+      .join(", ");
+    failures.push(
+      `scope: this PR changes ${a.id} files (${names}) but the description does not tick "${a.label}".`,
+    );
+  }
+  for (const a of declared.filter((d) => d.declare && !touched.has(d.id))) {
+    notes.push(`scope: "${a.label}" is ticked but no such file changed`);
+  }
+  return { failures, notes };
+}
 
-  const exempt = pr.labels.includes(config.exemptLabel);
+function checkTests(pr, config, detected) {
+  const failures = [];
+  const notes = [];
   const testChanged = pr.files.some((f) => f.status !== "removed" && isTest(f.filename, config));
+  if (testChanged) {
+    return { failures, notes };
+  }
+  const exempt = pr.labels.includes(config.exemptLabel);
   for (const a of detected.filter((d) => d.needsTests)) {
-    if (testChanged) {
-      continue;
-    }
     if (exempt) {
       notes.push(`tests: ${a.id} changed without a test, "${config.exemptLabel}" label accepted`);
     } else {
@@ -88,48 +79,37 @@ export function evaluate(pr, config) {
       );
     }
   }
+  return { failures, notes };
+}
 
-  return { failures, notes, detected: detected.map((a) => a.id) };
+/**
+ * @param {{files:{filename:string,status:string}[], labels:string[], body:string, author:string}} pr
+ * @param {object} config parsed tools/pr-scope.json
+ * @returns {{failures:string[], notes:string[], detected:string[]}}
+ */
+export function evaluate(pr, config) {
+  const touched = new Map();
+  for (const f of pr.files) {
+    const area = classify(f.filename, config);
+    if (area) {
+      touched.set(area.id, [...(touched.get(area.id) ?? []), f]);
+    }
+  }
+  const detected = config.areas.filter((a) => touched.has(a.id));
+  const declaration = checkDeclaration(pr, config, touched, detected);
+  const tests = checkTests(pr, config, detected);
+  return {
+    failures: [...declaration.failures, ...tests.failures],
+    notes: [...declaration.notes, ...tests.notes],
+    detected: detected.map((a) => a.id),
+  };
 }
 
 async function main() {
   const { readFileSync, appendFileSync } = await import("node:fs");
-  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-  const pr = event.pull_request;
-  const repo = process.env.GITHUB_REPOSITORY;
-  const headers = {
-    authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-    accept: "application/vnd.github+json",
-  };
-  const files = [];
-  for (let page = 1; ; page++) {
-    const res = await fetch(
-      `https://api.github.com/repos/${repo}/pulls/${pr.number}/files?per_page=100&page=${page}`,
-      { headers },
-    );
-    if (!res.ok) {
-      throw new Error(`files API returned ${res.status}`);
-    }
-    const batch = await res.json();
-    files.push(...batch.map((f) => ({ filename: f.filename, status: f.status })));
-    if (batch.length < 100) {
-      break;
-    }
-  }
-  // Body and labels come from the live PR so a re-run sees edits made after the event.
-  const live = await (
-    await fetch(`https://api.github.com/repos/${repo}/pulls/${pr.number}`, { headers })
-  ).json();
+  const pr = await loadPullRequest();
   const config = JSON.parse(readFileSync(new URL("./pr-scope.json", import.meta.url), "utf8"));
-  const result = evaluate(
-    {
-      files,
-      labels: live.labels.map((l) => l.name),
-      body: live.body ?? "",
-      author: live.user?.login ?? "",
-    },
-    config,
-  );
+  const result = evaluate(pr, config);
 
   const summary = [
     "### PR scope",
