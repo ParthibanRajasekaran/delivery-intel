@@ -33,3 +33,14 @@ Every change to recorded behaviour is listed here before it ships. CI requires a
 ## Recorded changes
 
 None yet. The baseline in `src/__tests__/baseline/` records v1.8.6.
+
+### C8 implementation candidate (pending maintainer and second review)
+
+The Action pins the currently published CLI 1.8.6; a release PR must update that pin
+to its own published version. CLI execution failures retain their exit codes and
+stderr. A successful process without a valid v2 score is an error. The exposed
+grade comes from `scorecard.grade`; composite outputs are wired to the analysis
+step. Additional flags are whitespace-delimited arguments, not shell syntax.
+The Action's existing 40-point threshold is unchanged (set 0 for a report-only pilot).
+Existing opt-in PR comments are restricted to same-repository pull requests.
+Approval: pending. No release or approval is implied by this candidate.

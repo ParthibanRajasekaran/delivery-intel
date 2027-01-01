@@ -20,78 +20,105 @@ inputs:
     required: false
     default: "40"
   pr-comment:
-    description: "Write a policy-aware PR comment via gh CLI when running on a pull_request event."
+    description: "Write a policy-aware PR comment via gh CLI for a same-repository pull_request event (requires pull-requests: write)."
     required: false
     default: "false"
   flags:
-    description: 'Additional CLI flags to pass (e.g. "--trend --risk --json"). The --v2 flag is always included.'
+    description: 'Whitespace-separated CLI arguments (e.g. "--mode oss"). Shell syntax, expansion and arguments containing spaces are not supported. The --v2 flag is always included.'
     required: false
     default: ""
 
 outputs:
   score:
     description: "Overall delivery health score (0–100)."
+    value: ${{ steps.analyze.outputs.score }}
   grade:
     description: "Letter grade (A+, A, A-, B+, B, B-, C+, C, C-, D, F)."
+    value: ${{ steps.analyze.outputs.grade }}
   deploy-frequency:
     description: "Deploy frequency tier: Elite | High | Medium | Low."
+    value: ${{ steps.analyze.outputs.deploy-frequency }}
   lead-time:
     description: "Lead time tier: Elite | High | Medium | Low."
+    value: ${{ steps.analyze.outputs.lead-time }}
   change-failure-rate:
     description: "Change failure rate tier: Elite | High | Medium | Low."
+    value: ${{ steps.analyze.outputs.change-failure-rate }}
   mean-time-to-restore:
     description: "Mean time to restore tier: Elite | High | Medium | Low."
+    value: ${{ steps.analyze.outputs.mean-time-to-restore }}
 
 runs:
   using: "composite"
   steps:
     - name: Run delivery-intel (v2 engine)
+      id: analyze
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
-        DI_PR_COMMENT: ${{ inputs.pr-comment }}
+        DI_PR_COMMENT: ${{ inputs.pr-comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         DI_REPO: ${{ inputs.repo }}
         DI_FLAGS: ${{ inputs.flags }}
         DI_FAIL_BELOW: ${{ inputs.fail-below }}
       run: |
-        PR_COMMENT_FLAG=""
-        if [ "$DI_PR_COMMENT" = "true" ]; then
-          PR_COMMENT_FLAG="--pr-comment"
+        set -euo pipefail
+        if [[ ! "$DI_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || "$DI_REPO" == -* ]]; then
+          echo "::error::Expected an owner/repo slug."
+          exit 1
         fi
-
-        OUTPUT=$(npx --yes delivery-intel@latest "$DI_REPO" \
-          --v2 --json --no-spinner \
-          $PR_COMMENT_FLAG \
-          $DI_FLAGS 2>/dev/null || true)
-
-        if [ -z "$OUTPUT" ]; then
-          echo "::error::delivery-intel returned no output. Check the repo slug and token."
+        if [[ ! "$DI_FAIL_BELOW" =~ ^(0|[1-9][0-9]?|100)$ ]]; then
+          echo "::error::fail-below must be an integer from 0 to 100."
           exit 1
         fi
 
-        # v2 JSON shape: .scores.delivery.score
-        SCORE=$(echo "$OUTPUT" | jq -r '.scores.delivery.score // .overallScore // empty')
-        GRADE=$(echo "$OUTPUT" | jq -r '.policy.grade // empty')
-        DEPLOY=$(echo "$OUTPUT" | jq -r '.metrics.deploymentFrequency.tier // empty')
-        LEAD=$(echo "$OUTPUT"   | jq -r '.metrics.changeLeadTime.tier // empty')
-        CFR=$(echo "$OUTPUT"    | jq -r '.metrics.changeFailRate.tier // empty')
-        MTTR=$(echo "$OUTPUT"   | jq -r '.metrics.failedDeploymentRecoveryTime.tier // empty')
+        args=( "$DI_REPO" --v2 --json --no-spinner )
+        if [[ "$DI_PR_COMMENT" == "true" ]]; then
+          args+=( --pr-comment )
+        fi
+        if [[ "$DI_FLAGS" == *$'\n'* || "$DI_FLAGS" == *$'\r'* ]]; then
+          echo "::error::flags must be on one line."
+          exit 1
+        fi
+        if [[ -n "$DI_FLAGS" ]]; then
+          read -r -a extra <<< "$DI_FLAGS"
+          args+=( "${extra[@]}" )
+        fi
 
-        echo "score=$SCORE"               >> "$GITHUB_OUTPUT"
-        echo "grade=$GRADE"               >> "$GITHUB_OUTPUT"
-        echo "deploy-frequency=$DEPLOY"   >> "$GITHUB_OUTPUT"
-        echo "lead-time=$LEAD"            >> "$GITHUB_OUTPUT"
-        echo "change-failure-rate=$CFR"   >> "$GITHUB_OUTPUT"
-        echo "mean-time-to-restore=$MTTR" >> "$GITHUB_OUTPUT"
+        # Update this exact published version as part of each Action release.
+        # Keep stderr visible, and preserve execution/policy failure exit codes.
+        status=0
+        OUTPUT=$(npx --yes delivery-intel@1.8.6 "${args[@]}") || status=$?
+        if [[ "$status" != 0 ]]; then
+          exit "$status"
+        fi
 
-        THRESHOLD="$DI_FAIL_BELOW"
-        if [ "$THRESHOLD" -gt 0 ] && [ -n "$SCORE" ] && [ "$(echo "$SCORE < $THRESHOLD" | bc -l)" = "1" ]; then
-          echo "::error::Delivery score $SCORE is below the required threshold ($THRESHOLD)."
+        if ! SCORE=$(jq -ers 'select(length == 1) | .[0].scores.delivery.score | select(type == "number" and . >= 0 and . <= 100)' <<< "$OUTPUT"); then
+          echo "::error::delivery-intel did not return a valid v2 delivery score."
+          exit 1
+        fi
+        GRADE=$(jq -r '.scorecard.grade // empty | select(type == "string" and test("^[A-F][+-]?$"))' <<< "$OUTPUT")
+        tier='select(type == "string" and test("^(Elite|High|Medium|Low|Unknown)$"))'
+        DEPLOY=$(jq -r ".metrics.deploymentFrequency.tier | $tier" <<< "$OUTPUT")
+        LEAD=$(jq -r ".metrics.changeLeadTime.tier | $tier" <<< "$OUTPUT")
+        CFR=$(jq -r ".metrics.changeFailRate.tier | $tier" <<< "$OUTPUT")
+        MTTR=$(jq -r ".metrics.failedDeploymentRecoveryTime.tier | $tier" <<< "$OUTPUT")
+
+        {
+          printf 'score=%s\n' "$SCORE"
+          printf 'grade=%s\n' "$GRADE"
+          printf 'deploy-frequency=%s\n' "$DEPLOY"
+          printf 'lead-time=%s\n' "$LEAD"
+          printf 'change-failure-rate=%s\n' "$CFR"
+          printf 'mean-time-to-restore=%s\n' "$MTTR"
+        } >> "$GITHUB_OUTPUT"
+
+        if [[ "$DI_FAIL_BELOW" != 0 ]] && jq -e --argjson threshold "$DI_FAIL_BELOW" '.scores.delivery.score < $threshold' <<< "$OUTPUT" >/dev/null; then
+          echo "::error::Delivery score $SCORE is below the required threshold ($DI_FAIL_BELOW)."
           exit 2
         fi
 
     - name: Post PR Comment
-      if: inputs.pr-comment == 'true' && github.event_name == 'pull_request'
+      if: inputs.pr-comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
