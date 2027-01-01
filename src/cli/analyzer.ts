@@ -161,7 +161,7 @@ async function computeDeployFrequency(
 ): Promise<{ freq: DORAMetrics["deploymentFrequency"]; daily: number[] }> {
   const deployments = await fetchDeployments(octokit, id);
   if (deployments.length >= 2) {
-    const dates = deployments.map((d: any) => parseISO(d.created_at));
+    const dates = deployments.map((d) => parseISO(d.created_at));
     const weeks = differenceInCalendarWeeks(dates[0], dates[dates.length - 1]) || 1;
     const perWeek = +(deployments.length / weeks).toFixed(2);
     return {
@@ -182,7 +182,7 @@ async function computeDeployFrequency(
     };
   }
   const prDates = mergedPRs
-    .map((pr: any) => parseISO(pr.merged_at))
+    .map((pr) => parseISO(pr.merged_at))
     .sort((a: Date, b: Date) => b.getTime() - a.getTime());
   const weeks = differenceInCalendarWeeks(prDates[0], prDates[prDates.length - 1]) || 1;
   const perWeek = +(mergedPRs.length / weeks).toFixed(2);
@@ -202,8 +202,8 @@ async function computeLeadTime(
 ): Promise<DORAMetrics["leadTimeForChanges"]> {
   const mergedPRs = await fetchMergedPRs(octokit, id);
   const hours = mergedPRs
-    .filter((pr: any) => pr.merged_at)
-    .map((pr: any) => differenceInHours(parseISO(pr.merged_at), parseISO(pr.created_at)));
+    .filter((pr) => pr.merged_at)
+    .map((pr) => differenceInHours(parseISO(pr.merged_at), parseISO(pr.created_at)));
   if (hours.length === 0) {
     return { medianHours: 0, rating: "N/A" };
   }
@@ -219,11 +219,11 @@ async function computeCFR(
   if (runs.length === 0) {
     return { percentage: 0, failedRuns: 0, totalRuns: 0, rating: "N/A" };
   }
-  const completed = runs.filter((r: any) => r.status === "completed");
+  const completed = runs.filter((r) => r.status === "completed");
   if (completed.length === 0) {
     return { percentage: 0, failedRuns: 0, totalRuns: 0, rating: "N/A" };
   }
-  const failures = completed.filter((r: any) => r.conclusion === "failure");
+  const failures = completed.filter((r) => r.conclusion === "failure");
   const pct = +((failures.length / completed.length) * 100).toFixed(1);
   return {
     percentage: pct,
