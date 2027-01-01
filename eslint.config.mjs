@@ -39,6 +39,7 @@ export default tseslint.config(
       ".dependency-cruiser.cjs",
       "tools/egress-guard.cjs",
       "tools/stub-fetch.mjs",
+      "tools/scan-fixtures.mjs",
     ],
   },
 );

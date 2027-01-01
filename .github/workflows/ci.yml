@@ -76,6 +76,7 @@ jobs:
 
       - run: npm ci --legacy-peer-deps
       - run: npm run arch
+      - run: npm run scan:fixtures
 
   # ── Unit Tests ────────────────────────────────────────────────────────────
   test:
