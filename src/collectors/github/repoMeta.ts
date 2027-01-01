@@ -6,14 +6,7 @@ import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawContributor, RawBranchProtection } from "../../domain/evidence.js";
 import type { CollectorResult } from "../../domain/collection.js";
-import {
-  classifyError,
-  complete,
-  hasNextPage,
-  truncated,
-  unavailable,
-  unavailableAs,
-} from "./result.js";
+import { classifyError, complete, fromPage, unavailable, unavailableAs } from "./result.js";
 
 export async function collectContributors(
   octokit: Octokit,
@@ -30,9 +23,7 @@ export async function collectContributors(
       login: c.login ?? "unknown",
       contributions: c.contributions,
     }));
-    return hasNextPage(headers)
-      ? truncated("contributors", contributors, contributors.length)
-      : complete("contributors", contributors, contributors.length);
+    return fromPage("contributors", contributors, headers);
   } catch (err) {
     return unavailable("contributors", [], err);
   }

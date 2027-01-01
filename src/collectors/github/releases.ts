@@ -6,7 +6,7 @@ import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawRelease } from "../../domain/evidence.js";
 import type { CollectorResult } from "../../domain/collection.js";
-import { complete, hasNextPage, truncated, unavailable } from "./result.js";
+import { fromPage, unavailable } from "./result.js";
 
 export async function collectReleases(
   octokit: Octokit,
@@ -28,9 +28,7 @@ export async function collectReleases(
       prerelease: r.prerelease,
       draft: r.draft,
     }));
-    return hasNextPage(headers)
-      ? truncated("releases", releases, releases.length)
-      : complete("releases", releases, releases.length);
+    return fromPage("releases", releases, headers);
   } catch (err) {
     return unavailable("releases", [], err);
   }

@@ -6,7 +6,7 @@ import type { Octokit } from "@octokit/rest";
 import type { RepoIdentifier } from "../../shared/github.js";
 import type { RawCommit } from "../../domain/evidence.js";
 import type { CollectorResult } from "../../domain/collection.js";
-import { complete, hasNextPage, truncated, unavailable } from "./result.js";
+import { fromPage, unavailable } from "./result.js";
 
 export async function collectCommits(
   octokit: Octokit,
@@ -24,9 +24,7 @@ export async function collectCommits(
       committed_at: c.commit.committer?.date ?? c.commit.author?.date ?? "",
       message: c.commit.message ?? "",
     }));
-    return hasNextPage(headers)
-      ? truncated("commits", commits, commits.length)
-      : complete("commits", commits, commits.length);
+    return fromPage("commits", commits, headers);
   } catch (err) {
     return unavailable("commits", [], err);
   }

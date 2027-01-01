@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
-import { Octokit } from "@octokit/rest";
+import type { Octokit } from "@octokit/rest";
+import { FAILURES, clientFor, repoId } from "./support/collectorHarness.js";
 import { startGithubStub, paginate, type GithubStub } from "./support/githubStub.js";
 import { collectCommits } from "../collectors/github/commits.js";
 import { collectReleases } from "../collectors/github/releases.js";
@@ -9,15 +10,14 @@ import { collectIssues } from "../collectors/github/issues.js";
 import { collectContributors } from "../collectors/github/repoMeta.js";
 import { collectManifestFiles } from "../collectors/github/contents.js";
 
-const id = { owner: "o", repo: "r" };
+const id = repoId;
+const client = clientFor;
 let stub: GithubStub | undefined;
 
 afterEach(async () => {
   await stub?.close();
   stub = undefined;
 });
-
-const client = (s: GithubStub) => new Octokit({ baseUrl: s.url, request: { retries: 0 } as never });
 
 const COMMIT = {
   sha: "abc",
@@ -41,23 +41,6 @@ const ISSUE = {
   closed_at: "2026-01-02T00:00:00Z",
 };
 const CONTRIB = { login: "x", contributions: 3 };
-
-const FAILURES = [
-  {
-    name: "403",
-    res: { status: 403, body: { message: "no" } },
-    kind: "forbidden",
-    reasons: ["FORBIDDEN"],
-  },
-  { name: "404", res: { status: 404, body: { message: "nf" } }, kind: "not_found", reasons: [] },
-  {
-    name: "429",
-    res: { status: 429, headers: { "retry-after": "1" }, body: { message: "slow" } },
-    kind: "rate_limited",
-    reasons: ["RATE_LIMITED"],
-  },
-  { name: "network", res: { dropConnection: true }, kind: "network", reasons: [] },
-] as const;
 
 const SOURCES = [
   {

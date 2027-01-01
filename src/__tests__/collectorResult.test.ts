@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, afterEach } from "vitest";
-import { Octokit } from "@octokit/rest";
+import type { Octokit } from "@octokit/rest";
+import { FAILURES, clientFor, repoId } from "./support/collectorHarness.js";
 import { startGithubStub, paginate, type GithubStub } from "./support/githubStub.js";
 import { collectWorkflowRuns } from "../collectors/github/workflowRuns.js";
 import { collectPullRequests } from "../collectors/github/pullRequests.js";
@@ -8,15 +9,14 @@ import { collectDeployments, collectDeploymentStatuses } from "../collectors/git
 import { collectBranchProtection } from "../collectors/github/repoMeta.js";
 import { classifyError } from "../collectors/github/result.js";
 
-const id = { owner: "o", repo: "r" };
+const id = repoId;
+const client = clientFor;
 let stub: GithubStub | undefined;
 
 afterEach(async () => {
   await stub?.close();
   stub = undefined;
 });
-
-const client = (s: GithubStub) => new Octokit({ baseUrl: s.url, request: { retries: 0 } as never });
 
 const RUN = {
   id: 1,
@@ -48,35 +48,6 @@ const DEP = {
   updated_at: "2026-01-01T00:00:00Z",
   description: null,
 };
-
-/** Failure modes every collector must report as a value, never as an empty list. */
-const FAILURES = [
-  {
-    name: "403",
-    res: { status: 403, body: { message: "Forbidden" } },
-    kind: "forbidden",
-    reasons: ["FORBIDDEN"],
-  },
-  {
-    name: "404",
-    res: { status: 404, body: { message: "Not Found" } },
-    kind: "not_found",
-    reasons: [],
-  },
-  {
-    name: "429",
-    res: { status: 429, headers: { "retry-after": "1" }, body: { message: "slow down" } },
-    kind: "rate_limited",
-    reasons: ["RATE_LIMITED"],
-  },
-  {
-    name: "403 with exhausted quota",
-    res: { status: 403, headers: { "x-ratelimit-remaining": "0" }, body: { message: "limit" } },
-    kind: "rate_limited",
-    reasons: ["RATE_LIMITED"],
-  },
-  { name: "network", res: { dropConnection: true }, kind: "network", reasons: [] },
-] as const;
 
 const SOURCES = [
   {
