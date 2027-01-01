@@ -44,12 +44,7 @@ export interface FixArtifact {
 // ---------------------------------------------------------------------------
 
 export type ImpactArea =
-  | "trustworthiness"
-  | "velocity"
-  | "stability"
-  | "security"
-  | "visibility"
-  | "recovery";
+  "trustworthiness" | "velocity" | "stability" | "security" | "visibility" | "recovery";
 
 export type EffortLevel = "low" | "medium" | "high";
 

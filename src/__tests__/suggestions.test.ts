@@ -24,8 +24,7 @@ function makeDORA(
       deploymentsPerWeek: overrides.deployFreq ?? 5,
       rating: (overrides.deployRating ?? "High") as DORAMetrics["deploymentFrequency"]["rating"],
       source: (overrides.deploySource ?? "deployments_api") as
-        | "deployments_api"
-        | "merged_prs_fallback",
+        "deployments_api" | "merged_prs_fallback",
     },
     leadTimeForChanges: {
       medianHours: overrides.leadHours ?? 12,
