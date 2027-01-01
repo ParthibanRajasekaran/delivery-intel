@@ -25,10 +25,13 @@ import { collectManifestFiles } from "../collectors/github/contents.js";
 import { collectReleases } from "../collectors/github/releases.js";
 import { collectIssues } from "../collectors/github/issues.js";
 import { collectContributors, collectBranchProtection } from "../collectors/github/repoMeta.js";
+import { mergeCollections } from "../collectors/github/result.js";
 
 // Domain
 import type { RawEvidenceBag } from "../domain/evidence.js";
 import type { MetricSuite } from "../domain/metrics.js";
+import type { CollectionReport } from "../domain/collection.js";
+import { applyCollection } from "../metrics/collectionCoverage.js";
 import type { RepoEvidenceProfile } from "../domain/repoProfile.js";
 import { buildRepoEvidenceProfile } from "../domain/repoProfile.js";
 import type { ScoreBreakdown } from "../domain/scoring.js";
@@ -145,6 +148,20 @@ async function collectEvidence(
     issues: issuesResult.data,
     contributors: contributorsResult.data,
     branchProtection: branchProtectionResult.data,
+    collection: {
+      deployments: mergeCollections(
+        deploymentsResult.collection,
+        deploymentStatusesResult.collection,
+      ),
+      workflowRuns: workflowRunsResult.collection,
+      pullRequests: pullRequestsResult.collection,
+      commits: commitsResult.collection,
+      releases: releasesResult.collection,
+      issues: issuesResult.collection,
+      contributors: contributorsResult.collection,
+      manifests: manifestFilesResult.collection,
+      repoMeta: branchProtectionResult.collection,
+    },
   };
 }
 
@@ -152,14 +169,42 @@ async function collectEvidence(
 // Metric computation phase
 // ---------------------------------------------------------------------------
 
-function computeMetrics(events: EvidenceEvent[], profile: RepoEvidenceProfile): MetricSuite {
+function computeMetrics(
+  events: EvidenceEvent[],
+  profile: RepoEvidenceProfile,
+  collection: CollectionReport,
+): MetricSuite {
   return {
-    deploymentFrequency: computeDeploymentFrequency(events, profile),
-    changeLeadTime: computeChangeLeadTime(events, profile),
-    failedDeploymentRecoveryTime: computeFailedDeploymentRecoveryTime(events, profile),
-    changeFailRate: computeChangeFailRate(events, profile),
-    pipelineFailureRate: computePipelineFailureRate(events, profile),
-    deploymentReworkRate: computeDeploymentReworkRate(events, profile),
+    deploymentFrequency: applyCollection(
+      computeDeploymentFrequency(events, profile),
+      "deploymentFrequency",
+      collection,
+    ),
+    changeLeadTime: applyCollection(
+      computeChangeLeadTime(events, profile),
+      "changeLeadTime",
+      collection,
+    ),
+    failedDeploymentRecoveryTime: applyCollection(
+      computeFailedDeploymentRecoveryTime(events, profile),
+      "failedDeploymentRecoveryTime",
+      collection,
+    ),
+    changeFailRate: applyCollection(
+      computeChangeFailRate(events, profile),
+      "changeFailRate",
+      collection,
+    ),
+    pipelineFailureRate: applyCollection(
+      computePipelineFailureRate(events, profile),
+      "pipelineFailureRate",
+      collection,
+    ),
+    deploymentReworkRate: applyCollection(
+      computeDeploymentReworkRate(events, profile),
+      "deploymentReworkRate",
+      collection,
+    ),
   };
 }
 
@@ -185,7 +230,7 @@ export async function analyzeV2(
   const events = normalizeEvidence(rawEvidence);
 
   // 4. Compute metrics from events
-  const metrics = computeMetrics(events, repoProfile);
+  const metrics = computeMetrics(events, repoProfile, rawEvidence.collection ?? {});
 
   // 5. Extract dependencies and scan for vulnerabilities
   const { deps, sources } = extractAllDependencies(rawEvidence.manifestFiles);

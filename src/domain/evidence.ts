@@ -11,6 +11,8 @@
 // Raw evidence containers (one per collector)
 // ---------------------------------------------------------------------------
 
+import type { CollectionReport } from "./collection.js";
+
 export interface RawDeployment {
   id: number;
   sha: string;
@@ -201,6 +203,11 @@ export interface RawEvidenceBag {
   issues: RawIssue[];
   contributors: RawContributor[];
   branchProtection: RawBranchProtection | null;
+  /**
+   * How completely each source was collected. Optional: a bag without a
+   * report is treated as fully collected (no cap, no withheld result).
+   */
+  collection?: CollectionReport;
 }
 
 // ---------------------------------------------------------------------------
