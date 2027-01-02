@@ -13,6 +13,7 @@
 // The original analyze() function is preserved for backwards compatibility.
 // ============================================================================
 
+import { summarizeCoverage, type CoverageSummary } from "../domain/coverageSummary.js";
 import { createOctokit, parseRepoSlug } from "../shared/github.js";
 import type { RepoIdentifier } from "../shared/github.js";
 
@@ -100,6 +101,8 @@ export interface AnalysisResultV2 {
   forensics: ForensicSignal[];
   /** Categorical judgment: "fast-but-fragile", "exemplary", etc. */
   verdict: RepoVerdict;
+  /** Whether every source was fully read, and the gaps if not. */
+  coverage: CoverageSummary;
 }
 
 // ---------------------------------------------------------------------------
@@ -285,5 +288,6 @@ export async function analyzeV2(
     fixPacks,
     forensics,
     verdict,
+    coverage: summarizeCoverage(rawEvidence.collection),
   };
 }

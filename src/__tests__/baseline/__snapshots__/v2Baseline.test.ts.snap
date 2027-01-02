@@ -268,6 +268,10 @@ exports[`v2 baseline at v1.8.6 > empty-repo > records result, policy, PR comment
     ],
     "firstFix": "Add pre-deployment health checks and staging validation"
   },
+  "coverage": {
+    "degraded": false,
+    "sources": []
+  },
   "policy": {
     "violations": [],
     "shouldBlock": false,
@@ -698,6 +702,27 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
     ],
     "firstFix": "Tag releases with semantic versions — consumers need version anchors to depend on this safely"
   },
+  "coverage": {
+    "degraded": true,
+    "sources": [
+      {
+        "source": "workflowRuns",
+        "state": "unavailable",
+        "errorKind": "forbidden",
+        "reasons": [
+          "FORBIDDEN"
+        ]
+      },
+      {
+        "source": "pullRequests",
+        "state": "unavailable",
+        "errorKind": "forbidden",
+        "reasons": [
+          "FORBIDDEN"
+        ]
+      }
+    ]
+  },
   "policy": {
     "violations": [
       {
@@ -720,7 +745,9 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
 exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comment and verdict (PR and workflow-run endpoints both return HTTP 403 (today indistinguishable from no data)) > pr-comment 1`] = `
 "## 🚀 Delivery Health — \`fixture-org/endpoints-403\`
 
-> ⚠️ **No block.** 1 warning to review.
+> ⚠️ **NOT RELIABLY EVALUATED.** No rule blocked, but some data could not be fully read.
+> - workflow runs unavailable (access denied)
+> - pull requests unavailable (access denied)
 
 | | Value | |
 |---|---|---|
@@ -794,6 +821,12 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
 │   fixture-org/endpoints-403                                  │
 │   Grade D   Score 64/100   Confidence medium                 │
 └──────────────────────────────────────────────────────────────┘
+
+⚠   NOT RELIABLY EVALUATED
+──────────────────────────────────────────────────────────────
+  ▲ Some data could not be fully read, so this result may be wrong.
+  · workflow runs unavailable (access denied)
+  · pull requests unavailable (access denied)
 
 ⚠   WARNINGS (1)
 ──────────────────────────────────────────────────────────────
@@ -1216,6 +1249,10 @@ exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR commen
       "High maintainer concentration: One author accounts for 71% of 170 commits. 3 total contributors"
     ],
     "firstFix": "Add pre-merge validation (staging deploys, canary checks) to catch issues before they reach production"
+  },
+  "coverage": {
+    "degraded": false,
+    "sources": []
   },
   "policy": {
     "violations": [
@@ -1777,6 +1814,10 @@ exports[`v2 baseline at v1.8.6 > no-deployments > records result, policy, PR com
     ],
     "firstFix": "Tag releases with semantic versions — consumers need version anchors to depend on this safely"
   },
+  "coverage": {
+    "degraded": false,
+    "sources": []
+  },
   "policy": {
     "violations": [
       {
@@ -2293,6 +2334,21 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
     ],
     "firstFix": "Automate deployment triggers on merge to main — CD should not require manual intervention"
   },
+  "coverage": {
+    "degraded": true,
+    "sources": [
+      {
+        "source": "deployments",
+        "state": "partial",
+        "errorKind": "forbidden",
+        "reasons": [
+          "FORBIDDEN"
+        ],
+        "fetched": 13,
+        "requested": 100
+      }
+    ]
+  },
   "policy": {
     "violations": [],
     "shouldBlock": false,
@@ -2304,7 +2360,8 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
 exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comment and verdict (100 deployments; statuses fetched for 13, the rest fail with HTTP 403 (issue #78)) > pr-comment 1`] = `
 "## 🚀 Delivery Health — \`fixture-org/statuses-403\`
 
-> ✅ **No block.** Delivery health is stable.
+> ⚠️ **NOT RELIABLY EVALUATED.** No rule blocked, but some data could not be fully read.
+> - deployments partly read (access denied, 13 of 100 read)
 
 | | Value | |
 |---|---|---|
@@ -2363,6 +2420,11 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
 │   fixture-org/statuses-403                                   │
 │   Grade C+   Score 79/100   Confidence medium                │
 └──────────────────────────────────────────────────────────────┘
+
+⚠   NOT RELIABLY EVALUATED
+──────────────────────────────────────────────────────────────
+  ▲ Some data could not be fully read, so this result may be wrong.
+  · deployments partly read (access denied, 13 of 100 read)
 
 ✓   NO POLICY VIOLATIONS
 ──────────────────────────────────────────────────────────────
@@ -2717,6 +2779,10 @@ exports[`v2 baseline at v1.8.6 > tiny-repo > records result, policy, PR comment 
       "High change failure rate — production deployments frequently need recovery"
     ],
     "firstFix": "Recruit co-maintainers or document onboarding paths to reduce key-person risk"
+  },
+  "coverage": {
+    "degraded": false,
+    "sources": []
   },
   "policy": {
     "violations": [],

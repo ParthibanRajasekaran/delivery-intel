@@ -22,6 +22,7 @@ Use Node.js 22+ for current dependency compatibility. Release and package CI cur
 | `--json`          | Emit machine-readable JSON.                                                                                  |
 | `--output <file>` | Write JSON to a file; combine with `--json` to also emit JSON to stdout.                                     |
 | `--fail-below N`  | Exit with code 2 if the delivery score is below N.                                                           |
+| `--strict-coverage` | With `--v2`, exit with code 3 if any data source could not be fully read (partial or unavailable). |
 | `--block`         | Enable blocking policy violations; does not disable the independent `--fail-below` score check when omitted. |
 | `--pr-comment`    | In v2, write `delivery-intel-pr-comment.md`. This flag does not itself publish a comment.                    |
 | `--trend`         | In the classic engine, compare the current 30-day window with the prior 30 days.                             |
@@ -38,11 +39,12 @@ Without `--v2`, the classic output and JSON schema are retained. Do not assume t
 
 ## JSON and exit behaviour
 
-V2 JSON includes `schemaVersion`, `repo`, `fetchedAt`, `metrics`, `scores`, `vulnerabilities`, `recommendations`, and policy results. Each metric contains `value`, `tier`, `confidence`, `evidenceSources`, `caveats`, `isInferred`, `coverage`, `assumptions`, and `howToImproveAccuracy`. See the [recorded JSON](examples/delivery-intel-2026-12-25.json) for a complete example rather than a hand-maintained partial schema.
+V2 JSON includes `schemaVersion`, `repo`, `fetchedAt`, `metrics`, `scores`, `vulnerabilities`, `recommendations`, policy results, and `coverage` (`degraded` is true when a source was partly or not read; `sources` lists each gap with a closed cause code). Each metric contains `value`, `tier`, `confidence`, `evidenceSources`, `caveats`, `isInferred`, `coverage`, `assumptions`, and `howToImproveAccuracy`. See the [recorded JSON](examples/delivery-intel-2026-12-25.json) for a complete example rather than a hand-maintained partial schema.
 
 - `0`: analysis completed without a failing enabled gate, or help/version completed.
 - `1`: command or analysis error.
 - `2`: score threshold failed or an enabled blocking policy was triggered.
+- `3`: `--strict-coverage` was set and a data source could not be fully read. A blocking result (`2`) takes precedence.
 
 A successful exit can include warnings, unknown metrics, or low confidence. A failing score gate can still leave a JSON report for inspection. Check the output and confidence before using a result for enforcement.
 

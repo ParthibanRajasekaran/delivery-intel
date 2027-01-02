@@ -9,6 +9,7 @@
 //   - Compact by default; expandable via <details> for full evidence
 // ============================================================================
 
+import { NOT_RELIABLY_EVALUATED, describeGap } from "../domain/coverageSummary.js";
 import type { AnalysisResultV2 } from "./analyzerV2.js";
 import type { PolicyResult, PolicyViolation } from "../domain/policy.js";
 import { toLetterGrade } from "../domain/policy.js";
@@ -70,15 +71,23 @@ export function renderPRComment(
   const blockingCount = policy.violations.filter((v) => v.severity === "blocking").length;
   const warningCount = policy.violations.filter((v) => v.severity === "warning").length;
 
+  const degraded = result.coverage?.degraded === true;
   let verdict: string;
   if (policy.shouldBlock) {
     verdict = `🚫 **BLOCKED** — ${blockingCount} blocking violation${blockingCount > 1 ? "s" : ""} must be resolved.`;
+  } else if (degraded) {
+    verdict = `⚠️ **${NOT_RELIABLY_EVALUATED}.** No rule blocked, but some data could not be fully read.`;
   } else if (warningCount > 0) {
     verdict = `⚠️ **No block.** ${warningCount} warning${warningCount > 1 ? "s" : ""} to review.`;
   } else {
     verdict = `✅ **No block.** Delivery health is stable.`;
   }
   lines.push(`> ${verdict}`);
+  if (degraded) {
+    for (const gap of result.coverage.sources) {
+      lines.push(`> - ${describeGap(gap)}`);
+    }
+  }
   lines.push("");
 
   // ── Score summary ──────────────────────────────────────────────────────────
