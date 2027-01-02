@@ -246,3 +246,51 @@ describe("verdictEngine", () => {
     expect(verdict.narrative).toContain("strong");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Checks that could not run (ADR-002)
+// ---------------------------------------------------------------------------
+
+describe("verdict with forensic checks that could not run", () => {
+  it("does not call a repo exemplary when relevant checks were not evaluated", () => {
+    const clean = computeVerdict(makeEliteMetrics(), [], [], null);
+    expect(clean.category).toBe("exemplary");
+
+    const v = computeVerdict(makeEliteMetrics(), [], [], null, ["deploy-drought"]);
+    expect(v.category).not.toBe("exemplary");
+    expect(v.narrative).toContain("Not evaluated (data could not be fully read): deploy drought.");
+    expect(v.risks[0]).toMatch(/^Not evaluated/);
+  });
+
+  it("ignores skipped checks that the mode does not weigh", () => {
+    // deploy-burstiness has no weight in oss mode
+    const v = computeVerdict(makeEliteMetrics(), [], [], "oss", ["deploy-burstiness"]);
+    expect(v.narrative).not.toMatch(/Not evaluated/);
+  });
+
+  it("caps adopt-mode trust below high and says why", () => {
+    const high = computeVerdict(makeEliteMetrics(), [], [], "adopt");
+    expect(high).toMatchObject({ trustLevel: "high" });
+    const v = computeVerdict(makeEliteMetrics(), [], [], "adopt", ["freshness-cadence"]);
+    expect(v).toMatchObject({ trustLevel: "moderate" });
+    expect(v.narrative).toMatch(/Not evaluated .*freshness cadence/);
+    expect(v.risks[0]).toMatch(/^Not evaluated/);
+  });
+
+  it("never drops a real risk to make room for the note", () => {
+    const signals: ForensicSignal[] = ["a", "b", "c"].map((x, i) => ({
+      id: "flaky-pipeline",
+      title: x,
+      severity: "warning",
+      evidence: `real risk ${i}`,
+      metric: 1,
+      threshold: 1,
+      recommendation: "r",
+    }));
+    const base = computeVerdict(makeEliteMetrics(), signals, [], null).risks;
+    const withNote = computeVerdict(makeEliteMetrics(), signals, [], null, [
+      "deploy-drought",
+    ]).risks;
+    expect(withNote.slice(1)).toEqual(base);
+  });
+});

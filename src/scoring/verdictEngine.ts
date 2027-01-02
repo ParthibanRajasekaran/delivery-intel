@@ -16,7 +16,8 @@ import type {
   TrustDimension,
   TrustLevel,
 } from "../domain/forensics.js";
-import { MODE_SIGNAL_WEIGHTS } from "../domain/forensics.js";
+import { MODE_SIGNAL_WEIGHTS, FORENSIC_LABEL } from "../domain/forensics.js";
+import type { ForensicSignalId } from "../domain/forensics.js";
 import type { DependencyVulnerability } from "../domain/vulnerability.js";
 
 // ---------------------------------------------------------------------------
@@ -55,7 +56,11 @@ function stabilityScore(metrics: MetricSuite): number {
 // Strength / risk extraction
 // ---------------------------------------------------------------------------
 
-function extractStrengths(metrics: MetricSuite, forensics: ForensicSignal[]): string[] {
+function extractStrengths(
+  metrics: MetricSuite,
+  forensics: ForensicSignal[],
+  undetermined: readonly ForensicSignalId[] = [],
+): string[] {
   const strengths: string[] = [];
 
   if (tierScore(metrics.deploymentFrequency.tier) >= 3) {
@@ -79,7 +84,7 @@ function extractStrengths(metrics: MetricSuite, forensics: ForensicSignal[]): st
   if (tierScore(metrics.pipelineFailureRate.tier) >= 3) {
     strengths.push("Reliable CI pipeline — builds rarely fail");
   }
-  if (forensics.length === 0) {
+  if (forensics.length === 0 && undetermined.length === 0) {
     strengths.push("No forensic anomalies detected — delivery patterns are healthy");
   }
 
@@ -267,10 +272,11 @@ export function computeVerdict(
   forensics: ForensicSignal[],
   vulns: DependencyVulnerability[],
   mode?: AnalysisMode | null,
+  undetermined: readonly ForensicSignalId[] = [],
 ): RepoVerdict {
   // Adopt mode gets a specialised trust verdict
   if (mode === "adopt") {
-    return computeTrustVerdict(metrics, forensics, vulns);
+    return computeTrustVerdict(metrics, forensics, vulns, undetermined);
   }
 
   const throughput = throughputScore(metrics);
@@ -286,12 +292,19 @@ export function computeVerdict(
     metrics.pipelineFailureRate,
   ].filter((m) => m.tier === "Unknown").length;
 
+  // Forensic checks that could not run for this mode cannot support a clean verdict.
+  const modeWeights = mode ? (MODE_SIGNAL_WEIGHTS[mode] ?? {}) : {};
+  const relevantUndetermined =
+    mode && Object.keys(modeWeights).length > 0
+      ? undetermined.filter((id) => (modeWeights[id] ?? 0) > 0)
+      : undetermined;
+
   let category: VerdictCategory;
 
   if (unknownCount >= 3) {
     category = "unknown";
   } else if (throughput >= 3 && stability >= 3 && critForensics === 0) {
-    category = "exemplary";
+    category = relevantUndetermined.length > 0 ? "improving" : "exemplary";
   } else if (throughput >= 3 && stability < 2) {
     category = "fast-but-fragile";
   } else if (stability >= 3 && throughput < 2) {
@@ -303,18 +316,28 @@ export function computeVerdict(
   }
 
   // For mode-specific verdicts, filter forensics by mode weight relevance
-  const modeWeights = mode ? (MODE_SIGNAL_WEIGHTS[mode] ?? {}) : {};
   const relevantForensics =
     mode && Object.keys(modeWeights).length > 0
       ? forensics.filter((f) => (modeWeights[f.id] ?? 0) > 0)
       : forensics;
 
+  const notEvaluated =
+    relevantUndetermined.length > 0
+      ? `Not evaluated (data could not be fully read): ${relevantUndetermined.map((id) => FORENSIC_LABEL[id]).join(", ")}.`
+      : null;
+  const risks = extractRisks(metrics, relevantForensics, vulns);
+  if (notEvaluated) {
+    risks.unshift(notEvaluated);
+  }
+
   return {
     category,
     headline: HEADLINES[category],
-    narrative: generateNarrative(category, metrics, relevantForensics),
-    strengths: extractStrengths(metrics, relevantForensics),
-    risks: extractRisks(metrics, relevantForensics, vulns),
+    narrative:
+      generateNarrative(category, metrics, relevantForensics) +
+      (notEvaluated ? ` ${notEvaluated}` : ""),
+    strengths: extractStrengths(metrics, relevantForensics, relevantUndetermined),
+    risks,
     firstFix: pickFirstFix(relevantForensics, metrics, vulns),
   };
 }
@@ -494,6 +517,7 @@ function computeTrustVerdict(
   metrics: MetricSuite,
   forensics: ForensicSignal[],
   vulns: DependencyVulnerability[],
+  undetermined: readonly ForensicSignalId[] = [],
 ): TrustVerdict {
   const dimensions = computeTrustDimensions(metrics, forensics, vulns);
   const score = computeTrustScore(dimensions);
@@ -506,7 +530,19 @@ function computeTrustVerdict(
     metrics.pipelineFailureRate,
   ].filter((m) => m.tier === "Unknown").length;
 
-  const level = trustLevel(score, unknownCount);
+  const adoptWeights = MODE_SIGNAL_WEIGHTS.adopt;
+  const notEvaluatedIds = undetermined.filter((id) => (adoptWeights[id] ?? 0) > 0);
+  const notEvaluated =
+    notEvaluatedIds.length > 0
+      ? `Not evaluated (data could not be fully read): ${notEvaluatedIds.map((id) => FORENSIC_LABEL[id]).join(", ")}.`
+      : null;
+  // Trust cannot be "high" while checks that matter for adoption did not run.
+  const measuredLevel = trustLevel(score, unknownCount);
+  const level: TrustLevel = notEvaluated && measuredLevel === "high" ? "moderate" : measuredLevel;
+  const risks = extractRisks(metrics, forensics, vulns);
+  if (notEvaluated) {
+    risks.unshift(notEvaluated);
+  }
 
   // Map trust level to verdict category
   const categoryMap: Record<TrustLevel, VerdictCategory> = {
@@ -519,9 +555,10 @@ function computeTrustVerdict(
   return {
     category: categoryMap[level],
     headline: trustHeadline(level),
-    narrative: trustNarrative(level, dimensions, forensics),
-    strengths: extractStrengths(metrics, forensics),
-    risks: extractRisks(metrics, forensics, vulns),
+    narrative:
+      trustNarrative(level, dimensions, forensics) + (notEvaluated ? ` ${notEvaluated}` : ""),
+    strengths: extractStrengths(metrics, forensics, notEvaluatedIds),
+    risks,
     firstFix: pickFirstFix(forensics, metrics, vulns),
     trustLevel: level,
     trustScore: score,

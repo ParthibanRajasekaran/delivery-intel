@@ -67,6 +67,7 @@ import type { FixPack } from "../scoring/fixPackEngine.js";
 import { computeForensicSignals } from "../scoring/forensicEngine.js";
 import type { ForensicSignal, RepoVerdict, AnalysisMode } from "../domain/forensics.js";
 import { computeVerdict } from "../scoring/verdictEngine.js";
+import { undeterminedSignals } from "../scoring/forensicCoverage.js";
 
 // Types re-exported from the v1 analyzer for shared use
 import type { DependencyVulnerability, Suggestion } from "./analyzer.js";
@@ -261,7 +262,13 @@ export async function analyzeV2(
   });
 
   // 12. Repo verdict — categorical judgment
-  const verdict = computeVerdict(metrics, forensics, vulnerabilities, opts?.mode);
+  const verdict = computeVerdict(
+    metrics,
+    forensics,
+    vulnerabilities,
+    opts?.mode,
+    undeterminedSignals(forensics, rawEvidence.collection),
+  );
 
   return {
     schemaVersion: 2,

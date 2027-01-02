@@ -12,6 +12,8 @@
 // Forensic signal types
 // ---------------------------------------------------------------------------
 
+import type { SourceId } from "./collection.js";
+
 export type ForensicSignalId =
   | "merge-to-deploy-lag"
   | "deploy-burstiness"
@@ -29,6 +31,47 @@ export type ForensicSignalId =
   | "rework-density"
   | "freshness-cadence"
   | "ci-flakiness";
+
+/**
+ * Sources each forensic detector reads. A detector that finds nothing while
+ * one of these was not fully collected has not found "nothing": it did not
+ * get to look. See ADR-002.
+ */
+export const FORENSIC_SOURCES: Record<ForensicSignalId, readonly SourceId[]> = {
+  "merge-to-deploy-lag": ["pullRequests", "deployments"],
+  "deploy-burstiness": ["deployments"],
+  "failed-run-clustering": ["workflowRuns"],
+  "recovery-asymmetry": ["deployments"],
+  "deploy-drought": ["deployments"],
+  "flaky-pipeline": ["workflowRuns"],
+  "release-hygiene": ["releases", "commits"],
+  "rollback-signal": ["pullRequests"],
+  "maintainer-concentration": ["contributors"],
+  "incident-recoverability": ["issues"],
+  "dependency-exposure": ["manifests"],
+  "review-latency": ["pullRequests"],
+  "rework-density": ["pullRequests"],
+  "freshness-cadence": ["commits"],
+  "ci-flakiness": ["workflowRuns"],
+};
+
+export const FORENSIC_LABEL: Record<ForensicSignalId, string> = {
+  "merge-to-deploy-lag": "merge-to-deploy lag",
+  "deploy-burstiness": "deploy burstiness",
+  "failed-run-clustering": "failed-run clustering",
+  "recovery-asymmetry": "recovery asymmetry",
+  "deploy-drought": "deploy drought",
+  "flaky-pipeline": "flaky pipeline",
+  "release-hygiene": "release hygiene",
+  "rollback-signal": "rollback signal",
+  "maintainer-concentration": "maintainer concentration",
+  "incident-recoverability": "incident recoverability",
+  "dependency-exposure": "dependency exposure",
+  "review-latency": "review latency",
+  "rework-density": "rework density",
+  "freshness-cadence": "freshness cadence",
+  "ci-flakiness": "CI flakiness",
+};
 
 export type ForensicSeverity = "critical" | "warning" | "info";
 
