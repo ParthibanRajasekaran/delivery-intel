@@ -102,6 +102,7 @@ exports[`CLI baseline at v1.8.6 > unknown-flag: o/r --v2 --json --frobnicate [em
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",
@@ -132,6 +133,7 @@ exports[`CLI baseline at v1.8.6 > v2-all-forbidden: o/r --v2 --json [forbidden] 
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",
@@ -162,6 +164,7 @@ exports[`CLI baseline at v1.8.6 > v2-block: o/r --v2 --json --block --fail-below
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",
@@ -192,6 +195,7 @@ exports[`CLI baseline at v1.8.6 > v2-fail-below-high: o/r --v2 --json --fail-bel
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",
@@ -222,6 +226,7 @@ exports[`CLI baseline at v1.8.6 > v2-fail-below-low: o/r --v2 --json --fail-belo
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",
@@ -252,6 +257,7 @@ exports[`CLI baseline at v1.8.6 > v2-json: o/r --v2 --json --no-spinner [empty] 
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",
@@ -284,6 +290,7 @@ exports[`CLI baseline at v1.8.6 > v2-pr-comment: o/r --v2 --json --pr-comment [e
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",
@@ -314,6 +321,7 @@ exports[`CLI baseline at v1.8.6 > v2-repo-missing: o/r --v2 --json [missing] 1`]
     "schemaVersion": 2,
     "score": 50,
     "topLevelKeys": [
+      "coverage",
       "dailyDeployments",
       "fetchedAt",
       "fixPacks",

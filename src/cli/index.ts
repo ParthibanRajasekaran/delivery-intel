@@ -10,6 +10,7 @@
 //   npx delivery-intel vercel/next.js --json --output report.json
 // ============================================================================
 
+import { coverageExitCode } from "../domain/coverageSummary.js";
 import { analyze } from "./analyzer.js";
 import type { AnalysisResult } from "./analyzer.js";
 import { analyzeV2 } from "./analyzerV2.js";
@@ -124,6 +125,7 @@ ${bold("OPTIONS")}
   ${chalk.hex("#ffbe0b")("--pr-comment")}      Post a guardrail comment (use with --v2 in GitHub Actions)
   ${chalk.hex("#ffbe0b")("--fail-below N")}    Exit code 2 if delivery score is below N (default: none)
   ${chalk.hex("#ffbe0b")("--block")}           Enable blocking violations (use with --v2 --fail-below)
+  ${chalk.hex("#ffbe0b")("--strict-coverage")} Exit code 3 if any data source could not be fully read (v2)
   ${chalk.hex("#ffbe0b")("--json")}            Output raw JSON instead of formatted report
   ${chalk.hex("#ffbe0b")("--output <file>")}   Write JSON output to a file
   ${chalk.hex("#ffbe0b")("--token <token>")}   GitHub token (not recommended — prefer gh auth)
@@ -177,6 +179,7 @@ interface CliArgs {
   v2Mode: boolean;
   prComment: boolean;
   blockingEnabled: boolean;
+  strictCoverage: boolean;
   compareMode: boolean;
   aidtMode: boolean;
   failBelow: number | null;
@@ -197,6 +200,7 @@ function parseCliArgs(argv: string[]): CliArgs {
   let v2Mode = argv.includes("--v2");
   const prComment = argv.includes("--pr-comment");
   const blockingEnabled = argv.includes("--block");
+  const strictCoverage = argv.includes("--strict-coverage");
   const compareMode = argv.includes("--compare");
   const aidtMode = argv.includes("--aidt");
   let outputFile: string | null = null;
@@ -255,6 +259,7 @@ function parseCliArgs(argv: string[]): CliArgs {
     v2Mode,
     prComment,
     blockingEnabled,
+    strictCoverage,
     compareMode,
     aidtMode,
     failBelow,
@@ -579,6 +584,12 @@ async function main(): Promise<void> {
       }
       if (cli.failBelow !== null && result.scores.delivery.score < cli.failBelow) {
         process.exit(2);
+      }
+      if (coverageExitCode(cli.strictCoverage, result.coverage) === 3) {
+        console.error(
+          red("Error:") + " Some data could not be fully read (--strict-coverage). Exit 3.",
+        );
+        process.exit(3);
       }
       return;
     }

@@ -13,6 +13,7 @@ import chalk, { type ChalkInstance } from "chalk";
 import type { AnalysisResultV2 } from "./analyzerV2.js";
 import type { PolicyResult } from "../domain/policy.js";
 import { toLetterGrade } from "../domain/policy.js";
+import { NOT_RELIABLY_EVALUATED, describeGap } from "../domain/coverageSummary.js";
 
 // ---------------------------------------------------------------------------
 // Colour palette
@@ -162,6 +163,17 @@ export function renderVerdict(
   const trendLine = scoreDelta !== undefined ? `  Trend  ${trendArrow(scoreDelta)}` : "";
   const headerLines = [repoLine, gradeLine, ...(trendLine ? [trendLine] : [])];
   lines.push(box(headerLines));
+
+  // ── Partial-data banner (first, so it cannot be missed) ───────────────────
+  if (result.coverage?.degraded) {
+    lines.push(section(`⚠   ${NOT_RELIABLY_EVALUATED}`));
+    lines.push(
+      bullet(yellow("▲"), "Some data could not be fully read, so this result may be wrong."),
+    );
+    for (const gap of result.coverage.sources) {
+      lines.push(bullet(dim("·"), dim(describeGap(gap))));
+    }
+  }
 
   // ── Policy violations ─────────────────────────────────────────────────────
   if (policy.violations.length > 0) {

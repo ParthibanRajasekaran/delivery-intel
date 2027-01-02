@@ -148,6 +148,7 @@ function makeResult(
     fixPacks: [],
     forensics,
     verdict,
+    coverage: { degraded: false, sources: [] },
   };
 }
 
