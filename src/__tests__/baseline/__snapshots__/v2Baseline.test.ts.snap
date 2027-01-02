@@ -17,7 +17,8 @@ exports[`v2 baseline at v1.8.6 > empty-repo > records result, policy, PR comment
     "hasCommitHistory": false,
     "hasDependencyManifest": false,
     "hasSufficientHistory": false,
-    "productionSignalStrength": "none"
+    "productionSignalStrength": "none",
+    "undetermined": []
   },
   "metrics": {
     "deploymentFrequency": {
@@ -425,7 +426,11 @@ exports[`v2 baseline at v1.8.6 > endpoints-403 > records result, policy, PR comm
     "hasCommitHistory": true,
     "hasDependencyManifest": false,
     "hasSufficientHistory": true,
-    "productionSignalStrength": "high"
+    "productionSignalStrength": "high",
+    "undetermined": [
+      "hasActionsRuns",
+      "hasMergedPrHistory"
+    ]
   },
   "metrics": {
     "deploymentFrequency": {
@@ -848,7 +853,7 @@ METRICS  (source · sample · confidence)
 SIGNAL QUALITY
 ──────────────────────────────────────────────────────────────
   ◈ Production signal strength: high
-  · No merged PR history found in lookback window
+  · Merged PR history could not be fully read — not treated as absent
 
 SECURITY
 ──────────────────────────────────────────────────────────────
@@ -916,7 +921,8 @@ exports[`v2 baseline at v1.8.6 > healthy-oss > records result, policy, PR commen
     "hasCommitHistory": true,
     "hasDependencyManifest": true,
     "hasSufficientHistory": true,
-    "productionSignalStrength": "high"
+    "productionSignalStrength": "high",
+    "undetermined": []
   },
   "metrics": {
     "deploymentFrequency": {
@@ -1453,7 +1459,8 @@ exports[`v2 baseline at v1.8.6 > no-deployments > records result, policy, PR com
     "hasCommitHistory": true,
     "hasDependencyManifest": true,
     "hasSufficientHistory": true,
-    "productionSignalStrength": "low"
+    "productionSignalStrength": "low",
+    "undetermined": []
   },
   "metrics": {
     "deploymentFrequency": {
@@ -2025,7 +2032,8 @@ exports[`v2 baseline at v1.8.6 > statuses-403 > records result, policy, PR comme
     "hasCommitHistory": true,
     "hasDependencyManifest": false,
     "hasSufficientHistory": true,
-    "productionSignalStrength": "high"
+    "productionSignalStrength": "high",
+    "undetermined": []
   },
   "metrics": {
     "deploymentFrequency": {
@@ -2513,7 +2521,8 @@ exports[`v2 baseline at v1.8.6 > tiny-repo > records result, policy, PR comment 
     "hasCommitHistory": true,
     "hasDependencyManifest": false,
     "hasSufficientHistory": false,
-    "productionSignalStrength": "none"
+    "productionSignalStrength": "none",
+    "undetermined": []
   },
   "metrics": {
     "deploymentFrequency": {

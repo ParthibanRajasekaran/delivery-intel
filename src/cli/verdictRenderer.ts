@@ -291,11 +291,30 @@ export function renderVerdict(
   const strengthColor =
     strength === "high" ? green : strength === "medium" ? yellow : strength === "low" ? red : dim;
   lines.push(bullet(strengthColor("◈"), `Production signal strength: ${strengthColor(strength)}`));
+  const unread = repoProfile.undetermined ?? [];
   if (!repoProfile.hasDeploymentsApiData) {
-    lines.push(bullet(dim("·"), dim("No Deployments API data — using Actions runs as proxy")));
+    lines.push(
+      bullet(
+        dim("·"),
+        dim(
+          unread.includes("hasDeploymentsApiData")
+            ? "Deployments API data could not be fully read — not treated as absent"
+            : "No Deployments API data — using Actions runs as proxy",
+        ),
+      ),
+    );
   }
   if (!repoProfile.hasMergedPrHistory) {
-    lines.push(bullet(dim("·"), dim("No merged PR history found in lookback window")));
+    lines.push(
+      bullet(
+        dim("·"),
+        dim(
+          unread.includes("hasMergedPrHistory")
+            ? "Merged PR history could not be fully read — not treated as absent"
+            : "No merged PR history found in lookback window",
+        ),
+      ),
+    );
   }
   if (scannedManifests.length > 0) {
     lines.push(bullet(green("✓"), `Scanned manifests: ${scannedManifests.join(", ")}`));

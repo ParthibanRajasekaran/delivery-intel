@@ -39,7 +39,7 @@ Without `--v2`, the classic output and JSON schema are retained. Do not assume t
 
 ## JSON and exit behaviour
 
-V2 JSON includes `schemaVersion`, `repo`, `fetchedAt`, `metrics`, `scores`, `vulnerabilities`, `recommendations`, policy results, and `coverage` (`degraded` is true when a source was partly or not read; `sources` lists each gap with a closed cause code). Each metric contains `value`, `tier`, `confidence`, `evidenceSources`, `caveats`, `isInferred`, `coverage`, `assumptions`, and `howToImproveAccuracy`. See the [recorded JSON](examples/delivery-intel-2026-12-25.json) for a complete example rather than a hand-maintained partial schema.
+V2 JSON includes `schemaVersion`, `repo`, `fetchedAt`, `metrics`, `scores`, `vulnerabilities`, `recommendations`, policy results, and `coverage` (`degraded` is true when a source was partly or not read; `sources` lists each gap with a closed cause code). `repoProfile.undetermined` names profile flags that are false only because their source was not fully read. Each metric contains `value`, `tier`, `confidence`, `evidenceSources`, `caveats`, `isInferred`, `coverage`, `assumptions`, and `howToImproveAccuracy`. See the [recorded JSON](examples/delivery-intel-2026-12-25.json) for a complete example rather than a hand-maintained partial schema.
 
 - `0`: analysis completed without a failing enabled gate, or help/version completed.
 - `1`: command or analysis error.
