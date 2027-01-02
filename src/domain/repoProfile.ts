@@ -15,6 +15,20 @@
 /** How strong is the production deployment signal? */
 export type ProductionSignalStrength = "high" | "medium" | "low" | "none";
 
+/** Profile flags that say "found" or "not found" about a source. */
+export const PROFILE_FLAG_SOURCES = {
+  hasDeploymentsApiData: ["deployments"],
+  hasDeploymentStatuses: ["deployments"],
+  hasProductionDeployments: ["deployments"],
+  hasActionsRuns: ["workflowRuns"],
+  hasMergedPrHistory: ["pullRequests"],
+  hasCommitHistory: ["commits"],
+  hasDependencyManifest: ["manifests"],
+  hasSufficientHistory: ["deployments", "pullRequests", "workflowRuns"],
+} as const satisfies Record<string, readonly SourceId[]>;
+
+export type ProfileFlag = keyof typeof PROFILE_FLAG_SOURCES;
+
 export interface RepoEvidenceProfile {
   /** GitHub Deployments API returned ≥ 1 deployment. */
   hasDeploymentsApiData: boolean;
@@ -40,6 +54,11 @@ export interface RepoEvidenceProfile {
    * - none:   no deployment signal at all
    */
   productionSignalStrength: ProductionSignalStrength;
+  /**
+   * Flags that are false only because a source they depend on was not fully
+   * read, so "false" means "could not tell", not "not there".
+   */
+  undetermined: ProfileFlag[];
 }
 
 // ---------------------------------------------------------------------------
@@ -48,6 +67,7 @@ export interface RepoEvidenceProfile {
 
 import type { RawEvidenceBag, RawDeploymentStatus } from "./evidence.js";
 import { isProductionEnvironment } from "./evidence.js";
+import type { SourceId } from "./collection.js";
 
 export function buildRepoEvidenceProfile(raw: RawEvidenceBag): RepoEvidenceProfile {
   const hasDeploymentsApiData = raw.deployments.length > 0;
@@ -95,6 +115,25 @@ export function buildRepoEvidenceProfile(raw: RawEvidenceBag): RepoEvidenceProfi
     productionSignalStrength = "low";
   }
 
+  const flags = {
+    hasDeploymentsApiData,
+    hasDeploymentStatuses,
+    hasProductionDeployments,
+    hasActionsRuns,
+    hasMergedPrHistory,
+    hasCommitHistory,
+    hasDependencyManifest,
+    hasSufficientHistory,
+  };
+  const undetermined = (Object.keys(PROFILE_FLAG_SOURCES) as ProfileFlag[]).filter(
+    (flag) =>
+      !flags[flag] &&
+      PROFILE_FLAG_SOURCES[flag].some((src: SourceId) => {
+        const c = raw.collection?.[src];
+        return c !== undefined && c.state !== "complete";
+      }),
+  );
+
   return {
     hasDeploymentsApiData,
     hasDeploymentStatuses,
@@ -105,5 +144,6 @@ export function buildRepoEvidenceProfile(raw: RawEvidenceBag): RepoEvidenceProfi
     hasDependencyManifest,
     hasSufficientHistory,
     productionSignalStrength,
+    undetermined,
   };
 }
